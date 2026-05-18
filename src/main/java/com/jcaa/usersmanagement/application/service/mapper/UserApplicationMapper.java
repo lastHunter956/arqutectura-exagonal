@@ -12,6 +12,8 @@ import com.jcaa.usersmanagement.domain.valueobject.UserId;
 import com.jcaa.usersmanagement.domain.valueobject.UserName;
 import com.jcaa.usersmanagement.domain.valueobject.UserPassword;
 import java.util.Objects;
+
+import com.rabb.clientsmanagenment.application.service.mapper.ClienteApplicationMapper;
 import lombok.experimental.UtilityClass;
 
 @UtilityClass
@@ -56,3 +58,4 @@ public class UserApplicationMapper {
     return UserPassword.fromPlainText(newPlainPassword);
   }
 }
+

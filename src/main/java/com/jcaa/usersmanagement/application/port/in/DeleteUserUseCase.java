@@ -5,5 +5,6 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 
 public interface DeleteUserUseCase {
-  void execute(@NotNull @Valid DeleteUserCommand command);
+    void execute(@NotNull @Valid DeleteUserCommand command);
 }
+
