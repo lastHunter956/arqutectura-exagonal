@@ -1,5 +1,4 @@
-package com.rabb.clientesmanagenment.Domino.enums;
-
+package com.rabb.clientsmanagenment.domain.enums;
 import com.jcaa.usersmanagement.domain.exception.InvalidUserRoleException;
 
 public enum ClienteRole {
