@@ -1,6 +1,6 @@
-package com.rabb.clientesmanagenment.Domino.exception;
+package com.rabb.clientsmanagenment.domain.exception;
 
-import com.jcaa.usersmanagement.domain.exception.DomainException;
+import com.rabb.clientsmanagenment.domain.exception.DomainException;
 
 public final class InvalidClienteStatusException extends DomainException {
 

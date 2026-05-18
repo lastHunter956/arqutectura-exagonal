@@ -1,7 +1,5 @@
-package com.rabb.clientesmanagenment.Domino.exception;
-
-import com.jcaa.usersmanagement.domain.exception.DomainException;
-
+package com.rabb.clientsmanagenment.domain.exception;
+import com.rabb.clientsmanagenment.domain.exception.DomainException;
 public final class InvalidClienteRoleException extends DomainException {
 
     private static final String MESSAGE_INVALID = "The user role '%s' is not valid.";

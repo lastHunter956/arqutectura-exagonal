@@ -1,7 +1,5 @@
-package com.rabb.clientesmanagenment.Domino.exception;
-
-import com.jcaa.usersmanagement.domain.exception.DomainException;
-
+package com.rabb.clientsmanagenment.domain.exception;
+import com.rabb.clientsmanagenment.domain.exception.DomainException;
 public final class InvalidClienteIdException extends DomainException {
 
     private static final String MESSAGE_EMPTY = "The user id must not be empty.";

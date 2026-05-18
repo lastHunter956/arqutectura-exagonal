@@ -1,10 +1,10 @@
-package com.rabb.clientesmanagenment.Domino.exception;
+package com.rabb.clientsmanagenment.domain.exception;
 
-import com.jcaa.usersmanagement.domain.exception.DomainException;
+import com.rabb.clientsmanagenment.domain.exception.DomainException;
 
 public final class ClienteAlreadyExistsException extends DomainException {
 
-    private static final String MESSAGE_EMAIL_EXISTS = "A user with email '%s' already exists.";
+    private static final String MESSAGE_EMAIL_EXISTS = "A client with email '%s' already exists.";
 
     private ClienteAlreadyExistsException(final String message) {
         super(message);
