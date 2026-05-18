@@ -1,4 +1,6 @@
-package com.jcaa.usersmanagement.domain.exception;
+package com.rabb.clientesmanagenment.Domino.exception;
+
+import com.jcaa.usersmanagement.domain.exception.DomainException;
 
 public final class InvalidClientePasswordException extends DomainException {
 

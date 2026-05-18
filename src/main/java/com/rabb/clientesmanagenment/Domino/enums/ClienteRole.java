@@ -1,4 +1,4 @@
-package com.jcaa.usersmanagement.domain.enums;
+package com.rabb.clientesmanagenment.Domino.enums;
 
 import com.jcaa.usersmanagement.domain.exception.InvalidUserRoleException;
 
