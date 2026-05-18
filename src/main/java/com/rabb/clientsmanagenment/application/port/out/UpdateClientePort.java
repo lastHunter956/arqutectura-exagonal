@@ -1,4 +1,7 @@
 package com.rabb.clientsmanagenment.application.port.out;
 
-public class UpdateClientePort {
+import com.rabb.clientsmanagenment.domain.model.ClienteModel;
+
+public interface UpdateClientePort {
+    ClienteModel update(ClienteModel user);
 }
