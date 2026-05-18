@@ -30,4 +30,10 @@ public class ClienteModel {
     public ClienteModel deactivate() {
         return new ClienteModel(this.id, this.name, this.email, this.role, ClienteStatus.INACTIVE);
     }
+    public ClienteId getId() { return id; }
+    public ClienteName getName() { return name; }
+    public ClienteEmail getEmail() { return email; }
+    public ClienteRole getRole() { return role; }
+    public ClienteStatus getStatus() { return status; }
 }
+
