@@ -14,31 +14,31 @@ import lombok.RequiredArgsConstructor;
 import java.util.Set;
 
 @RequiredArgsConstructor
-public class DeleteClienteService implements DeleteClienteUseCase {
+public final class DeleteClienteService implements DeleteClienteUseCase {
 
-    private final DeleteClientePort deleteClientePort;
-    private final GetClienteByIdPort getClienteByIdPort;
-    private final Validator validator;
+  private final DeleteClientePort deleteClientePort;
+  private final GetClienteByIdPort getClienteByIdPort;
+  private final Validator validator;
 
-    @Override
-    public void execute(final DeleteClienteCommand command) {
-        validateCommand(command);
-        final ClienteId clienteId = ClienteApplicationMapper.fromDeleteCommandToClienteId(command);
+  @Override
+  public void execute(final DeleteClienteCommand command) {
+    validateCommand(command);
 
-        ensureClienteExists(clienteId);
-        deleteClientePort.delete(clienteId);
+    final ClienteId clienteId = ClienteApplicationMapper.fromDeleteCommandToClienteId(command);
+    ensureClienteExists(clienteId);
+    deleteClientePort.delete(clienteId);
+  }
+
+  private void validateCommand(final DeleteClienteCommand command) {
+    final Set<ConstraintViolation<DeleteClienteCommand>> violations = validator.validate(command);
+    if (!violations.isEmpty()) {
+      throw new ConstraintViolationException(violations);
     }
+  }
 
-    private void validateCommand(final DeleteClienteCommand command) {
-        final Set<ConstraintViolation<DeleteClienteCommand>> violations = validator.validate(command);
-        if (!violations.isEmpty()) {
-            throw new ConstraintViolationException(violations);
-        }
-    }
-
-    private void ensureClienteExists(final ClienteId clienteId) {
-        getClienteByIdPort
-                .getById(clienteId)
-                .orElseThrow(() -> ClienteNotFoundException.becauseIdWasNotFound(clienteId.value()));
-    }
+  private void ensureClienteExists(final ClienteId clienteId) {
+    getClienteByIdPort
+        .getById(clienteId)
+        .orElseThrow(() -> ClienteNotFoundException.becauseIdWasNotFound(clienteId.value()));
+  }
 }

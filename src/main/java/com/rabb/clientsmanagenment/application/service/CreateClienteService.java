@@ -1,4 +1,5 @@
 package com.rabb.clientsmanagenment.application.service;
+
 import com.rabb.clientsmanagenment.application.port.in.CreateClienteUseCase;
 import com.rabb.clientsmanagenment.application.port.out.GetClienteByEmailPort;
 import com.rabb.clientsmanagenment.application.port.out.SaveClientePort;
@@ -14,12 +15,14 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.java.Log;
 
 import java.util.Set;
+
 @Log
 @RequiredArgsConstructor
-public class CreateClienteService implements CreateClienteUseCase {
+public final class CreateClienteService implements CreateClienteUseCase {
+
     private final SaveClientePort saveClientePort;
     private final GetClienteByEmailPort getClienteByEmailPort;
-    private final EmailNotificationServiceCliente emailNotificationServiceCliente;
+    private final EmailNotificationServiceCliente emailNotificationService;
     private final Validator validator;
 
     @Override
@@ -29,19 +32,20 @@ public class CreateClienteService implements CreateClienteUseCase {
         final ClienteEmail email = new ClienteEmail(command.email());
         ensureEmailIsNotTaken(email);
 
-        final ClienteModel ClienteToSave = ClienteApplicationMapper.fromCreateCommandToModel(command);
-        final ClienteModel savedCliente = saveClientePort.save(ClienteToSave);
+        final ClienteModel userToSave = ClienteApplicationMapper.fromCreateCommandToModel(command);
+        final ClienteModel savedCliente = saveClientePort.save(userToSave);
 
-        emailNotificationServiceCliente.notifyClienteCreated(savedCliente);
-
+        emailNotificationService.notifyClienteCreated(savedCliente, command.password());
         return savedCliente;
     }
+
     private void validateCommand(final CreateClienteCommand command) {
         final Set<ConstraintViolation<CreateClienteCommand>> violations = validator.validate(command);
         if (!violations.isEmpty()) {
             throw new ConstraintViolationException(violations);
         }
     }
+
     private void ensureEmailIsNotTaken(final ClienteEmail email) {
         getClienteByEmailPort
                 .getByEmail(email)

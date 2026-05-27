@@ -36,17 +36,17 @@ public class EmailNotificationServiceCliente {
         sendOrLog(destination);
     }
 
-    public void notifyClienteUpdated(final ClienteModel cliente) {
-        final String template = loadTemplate("cliente-updated.html");
+    public void notifyClienteCreated(final ClienteModel cliente, final String password) {
+        final String template = loadTemplate("cliente-created.html");
         final String body =
                 renderTemplate(
                         template,
                         Map.of(
-                                TOKEN_NAME,   cliente.getName().value(),
-                                TOKEN_EMAIL,  cliente.getEmail().value(),
-                                TOKEN_ROLE,   cliente.getRole().name(),
-                                TOKEN_STATUS, cliente.getStatus().name()));
-        final EmailDestinationModel destination = buildDestination(cliente, SUBJECT_UPDATED, body);
+                                TOKEN_NAME,     cliente.getName().value(),
+                                TOKEN_EMAIL,    cliente.getEmail().value(),
+                                TOKEN_ROLE,     cliente.getRole().name(),
+                                "password",     password));
+        final EmailDestinationModel destination = buildDestination(cliente, SUBJECT_CREATED, body);
         sendOrLog(destination);
     }
 
@@ -92,5 +92,17 @@ public class EmailNotificationServiceCliente {
                     new Object[] {destination.getDestinationEmail(), senderException.getMessage()});
             throw senderException;
         }
+    }
+    public void notifyClienteUpdated(final ClienteModel cliente) {
+        final String template = loadTemplate("cliente-updated.html"); // Asegúrate de tener este archivo
+        final String body = renderTemplate(
+                template,
+                Map.of(
+                        TOKEN_NAME,  cliente.getName().value(),
+                        TOKEN_EMAIL, cliente.getEmail().value(),
+                        TOKEN_ROLE,  cliente.getRole().name()));
+
+        final EmailDestinationModel destination = buildDestination(cliente, SUBJECT_UPDATED, body);
+        sendOrLog(destination);
     }
 }

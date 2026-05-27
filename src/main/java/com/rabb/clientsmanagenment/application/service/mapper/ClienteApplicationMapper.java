@@ -20,15 +20,17 @@ public class ClienteApplicationMapper {
                 new ClienteId(command.id()),
                 new ClienteName(command.name()),
                 new ClienteEmail(command.email()),
+                command.password(),
                 ClienteRole.fromString(command.role())
         );
     }
 
-    public ClienteModel fromUpdateCommandToModel(final UpdateClienteCommand command) {
+    public ClienteModel fromUpdateCommandToModel(final UpdateClienteCommand command, final String currentPassword) {
         return ClienteModel.create(
                 new ClienteId(command.id()),
                 new ClienteName(command.name()),
                 new ClienteEmail(command.email()),
+                command.password() != null ? command.password() : currentPassword,
                 ClienteRole.fromString(command.role()),
                 ClienteStatus.fromString(command.status())
         );
