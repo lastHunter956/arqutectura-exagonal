@@ -60,7 +60,7 @@ public class ClienteModel {
             final ClienteName name,
             final ClienteEmail email,
             final ClienteRole role,
-            final ClienteStatus status) { // <-- Ahora acepta los 5 parámetros
+            final ClienteStatus status) {
         return new ClienteModel(id, name, email, role, status);
     }
 }

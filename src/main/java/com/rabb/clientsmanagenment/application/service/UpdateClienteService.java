@@ -1,6 +1,4 @@
 package com.rabb.clientsmanagenment.application.service;
-
-import com.jcaa.usersmanagement.domain.exception.UserNotFoundException;
 import com.rabb.clientsmanagenment.application.service.dto.command.UpdateClienteCommand;
 import com.rabb.clientsmanagenment.application.port.in.UpdateClienteUseCase;
 import com.rabb.clientsmanagenment.application.port.out.GetClienteByEmailPort;
@@ -8,6 +6,7 @@ import com.rabb.clientsmanagenment.application.port.out.GetClienteByIdPort;
 import com.rabb.clientsmanagenment.application.port.out.UpdateClientePort;
 import com.rabb.clientsmanagenment.application.service.mapper.ClienteApplicationMapper;
 import com.rabb.clientsmanagenment.domain.exception.ClienteAlreadyExistsException;
+import com.rabb.clientsmanagenment.domain.exception.ClienteNotFoundException;
 import com.rabb.clientsmanagenment.domain.model.ClienteModel;
 import com.rabb.clientsmanagenment.domain.valueobject.ClienteEmail;
 import com.rabb.clientsmanagenment.domain.valueobject.ClienteId;
@@ -24,7 +23,7 @@ public class UpdateClienteService implements UpdateClienteUseCase {
     private final UpdateClientePort updateClientePort;
     private final GetClienteByIdPort getClienteByIdPort;
     private final GetClienteByEmailPort getClienteByEmailPort;
-    private final EmailNotificationService emailNotificationService;
+    private final EmailNotificationServiceCliente emailNotificationService;
     private final Validator validator;
 
     @Override
@@ -55,7 +54,7 @@ public class UpdateClienteService implements UpdateClienteUseCase {
     private ClienteModel findExistingUserOrFail(final ClienteId clienteId) {
         return getClienteByIdPort
                 .getById(clienteId)
-                .orElseThrow(() -> UserNotFoundException.becauseIdWasNotFound(clienteId.value()));
+                .orElseThrow(() -> ClienteNotFoundException.becauseIdWasNotFound(clienteId.value()));
     }
 
     private void ensureEmailIsNotTakenByAnotherCliente(final ClienteEmail newEmail, final ClienteId ownerId) {

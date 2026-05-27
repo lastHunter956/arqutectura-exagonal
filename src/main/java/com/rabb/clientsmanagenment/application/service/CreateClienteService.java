@@ -19,7 +19,7 @@ import java.util.Set;
 public class CreateClienteService implements CreateClienteUseCase {
     private final SaveClientePort saveClientePort;
     private final GetClienteByEmailPort getClienteByEmailPort;
-    private final EmailNotifactionServiceCliente emailNotificationServiceCliente;
+    private final EmailNotificationServiceCliente emailNotificationServiceCliente;
     private final Validator validator;
 
     @Override

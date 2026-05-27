@@ -1,8 +1,7 @@
 package com.rabb.clientsmanagenment.application.service;
-
-import com.jcaa.usersmanagement.application.port.out.EmailSenderPort;
-import com.jcaa.usersmanagement.domain.exception.EmailSenderException;
-import com.jcaa.usersmanagement.domain.model.EmailDestinationModel;
+import com.rabb.clientsmanagenment.application.port.out.EmailSenderPort;
+import com.rabb.clientsmanagenment.domain.exception.EmailSenderException;
+import com.rabb.clientsmanagenment.domain.model.EmailDestinationModel;
 import com.rabb.clientsmanagenment.domain.model.ClienteModel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.java.Log;
@@ -15,7 +14,7 @@ import java.util.logging.Level;
 
 @Log
 @RequiredArgsConstructor
-public class EmailNotificationService {
+public class EmailNotificationServiceCliente {
     private static final String SUBJECT_CREATED = "Tu cuenta ha sido creada — Gestión de Usuarios";
     private static final String SUBJECT_UPDATED = "Tu cuenta ha sido actualizada — Gestión de Usuarios";
     private static final String TOKEN_NAME     = "name";
