@@ -4,7 +4,7 @@ import com.rabb.clientsmanagenment.domain.exception.DomainException;
 
 public final class InvalidClienteStatusException extends DomainException {
 
-    private static final String MESSAGE_INVALID = "The user status '%s' is not valid.";
+    private static final String MESSAGE_INVALID = "The cliente status '%s' is not valid.";
 
     private InvalidClienteStatusException(final String message) {
         super(message);

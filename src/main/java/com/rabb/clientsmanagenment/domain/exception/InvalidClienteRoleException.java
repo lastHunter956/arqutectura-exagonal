@@ -2,7 +2,7 @@ package com.rabb.clientsmanagenment.domain.exception;
 import com.rabb.clientsmanagenment.domain.exception.DomainException;
 public final class InvalidClienteRoleException extends DomainException {
 
-    private static final String MESSAGE_INVALID = "The user role '%s' is not valid.";
+    private static final String MESSAGE_INVALID = "The cliente role '%s' is not valid.";
 
     private InvalidClienteRoleException(final String message) {
         super(message);

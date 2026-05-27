@@ -1,7 +1,5 @@
 package com.rabb.clientsmanagenment.domain.exception;
 
-import com.jcaa.usersmanagement.domain.exception.DomainException;
-
 public final class EmailSenderException extends DomainException {
 
   private static final String DEFAULT_MESSAGE = "La notificación por correo no pudo ser enviada.";

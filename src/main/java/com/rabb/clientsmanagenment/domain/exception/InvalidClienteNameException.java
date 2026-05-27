@@ -5,8 +5,8 @@ import com.rabb.clientsmanagenment.domain.exception.DomainException;
 
 public final class InvalidClienteNameException extends DomainException {
 
-    private static final String MESSAGE_EMPTY = "The user name must not be empty.";
-    private static final String MESSAGE_TOO_SHORT = "The user name must have at least %d characters.";
+    private static final String MESSAGE_EMPTY = "The client name must not be empty.";
+    private static final String MESSAGE_TOO_SHORT = "The client name must have at least %d characters.";
 
     private InvalidClienteNameException(final String message) {
         super(message);

@@ -1,6 +1,5 @@
 package com.rabb.clientsmanagenment.domain.enums;
-
-import com.jcaa.usersmanagement.domain.exception.InvalidUserStatusException;
+import com.rabb.clientsmanagenment.domain.exception.InvalidClienteStatusException;
 
 public enum ClienteStatus {
     ACTIVE,
@@ -14,6 +13,6 @@ public enum ClienteStatus {
                 return status;
             }
         }
-        throw InvalidUserStatusException.becauseValueIsInvalid(value);
+        throw InvalidClienteStatusException.becauseValueIsInvalid(value);
     }
 }

@@ -12,7 +12,6 @@ public final class InvalidCredentialsException extends DomainException {
         super(message);
     }
 
-    // Al quitar las rutas largas com.rabb... evitas que los typos te rompan el código
     public static InvalidCredentialsException becauseCredentialsAreInvalid() {
         return new InvalidCredentialsException(MESSAGE_INVALID_CREDENTIALS);
     }

@@ -1,9 +1,8 @@
 package com.rabb.clientsmanagenment.domain.event;
-import com.jcaa.usersmanagement.domain.event.DomainEvent;
 import com.rabb.clientsmanagenment.domain.model.ClienteModel;
 import java.util.Map;
 public class ClienteUpdateDomainEvent extends DomainEvent {
-    private static final String EVENT_NAME = "user.updated";
+    private static final String EVENT_NAME = "cliente.updated";
 
     private final ClienteModel cliente;
 

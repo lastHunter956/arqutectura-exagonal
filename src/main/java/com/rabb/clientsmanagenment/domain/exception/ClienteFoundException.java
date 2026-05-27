@@ -4,7 +4,7 @@ import com.rabb.clientsmanagenment.domain.exception.DomainException;
 
 public final class ClienteFoundException extends DomainException {
 
-    private static final String MESSAGE_BY_ID = "The user with id '%s' was not found.";
+    private static final String MESSAGE_BY_ID = "The client with id '%s' was not found.";
 
     private ClienteFoundException(final String message) {
         super(message);

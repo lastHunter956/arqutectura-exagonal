@@ -3,9 +3,9 @@ import com.rabb.clientsmanagenment.domain.exception.DomainException;
 
 public final class InvalidClientePasswordException extends DomainException {
 
-    private static final String MESSAGE_EMPTY = "The user password must not be empty.";
+    private static final String MESSAGE_EMPTY = "The client password must not be empty.";
     private static final String MESSAGE_TOO_SHORT =
-            "The user password must have at least %d characters.";
+            "The client password must have at least %d characters.";
 
     private InvalidClientePasswordException(final String message) {
         super(message);

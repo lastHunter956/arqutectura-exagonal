@@ -4,8 +4,8 @@ import com.rabb.clientsmanagenment.domain.exception.DomainException;
 
 public final class InvalidClienteEmailException extends DomainException {
 
-    private static final String MESSAGE_EMPTY = "The user email must not be empty.";
-    private static final String MESSAGE_INVALID_FORMAT = "The user email format is invalid: '%s'.";
+    private static final String MESSAGE_EMPTY = "The client email must not be empty.";
+    private static final String MESSAGE_INVALID_FORMAT = "The client email format is invalid: '%s'.";
 
     private InvalidClienteEmailException(final String message) {
         super(message);

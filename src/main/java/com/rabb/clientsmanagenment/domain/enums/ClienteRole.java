@@ -1,5 +1,5 @@
 package com.rabb.clientsmanagenment.domain.enums;
-import com.jcaa.usersmanagement.domain.exception.InvalidUserRoleException;
+import com.rabb.clientsmanagenment.domain.exception.InvalidClienteRoleException;
 
 public enum ClienteRole {
     ADMIN,
@@ -12,7 +12,7 @@ public enum ClienteRole {
                 return role;
             }
         }
-        throw InvalidUserRoleException.becauseValueIsInvalid(value);
+        throw InvalidClienteRoleException.becauseValueIsInvalid(value);
     }
 }
 
