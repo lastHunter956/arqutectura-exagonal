@@ -21,18 +21,28 @@ public final class CreateClienteHandler implements OperationHandler {
         final String id = console.readRequired("ID                              : ");
         final String name = console.readRequired("Name                            : ");
         final String email = console.readRequired("Email                           : ");
-        final char[] password = console.readRequired("Password                        : ").toCharArray();
+
+        final char[] passwordChars = console.readRequired("Password                        : ").toCharArray();
+        final String password = new String(passwordChars);
+
         final String role = console.readRequired("Role (ADMIN / MEMBER / REVIEWER): ");
+        final String status = console.readRequired("Status (ACTIVE / INACTIVE...)   : ");
+        final String calle = console.readRequired("Calle                           : ");
+        final String barrio = console.readRequired("Barrio                          : ");
+        final String ciudad = console.readRequired("Ciudad                          : ");
 
         try {
             final ClienteResponse created =
-                    clienteController.createCliente(new CreateClienteRequest(id, name, email, new String(password), role));
+                    clienteController.createCliente(new CreateClienteRequest(
+                            id, name, email, role, status, calle, barrio, password, ciudad
+                    ));
             console.println("\n  Cliente created successfully.");
             printer.print(created);
         } catch (final ClienteAlreadyExistsException exception) {
             console.println("  Error: " + exception.getMessage());
         } finally {
-            Arrays.fill(password, '0');
+
+            Arrays.fill(passwordChars, '0');
         }
     }
 }

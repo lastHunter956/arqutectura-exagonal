@@ -1,14 +1,12 @@
 package com.rabb.clientsmanagenment.infrastructure.adapter.persistence.repository;
 
 import com.rabb.clientsmanagenment.application.port.out.*;
-import com.rabb.clientsmanagenment.infrastructure.adapter.persistence.exception.PersistenceException;
-
-import com.rabb.clientsmanagenment.application.port.out.*;
 import com.rabb.clientsmanagenment.domain.exception.ClienteNotFoundException;
 import com.rabb.clientsmanagenment.domain.model.ClienteModel;
 import com.rabb.clientsmanagenment.domain.valueobject.ClienteEmail;
 import com.rabb.clientsmanagenment.domain.valueobject.ClienteId;
 import com.rabb.clientsmanagenment.infrastructure.adapter.persistence.dto.ClientePersistenceDto;
+import com.rabb.clientsmanagenment.infrastructure.adapter.persistence.exception.PersistenceException;
 import com.rabb.clientsmanagenment.infrastructure.adapter.persistence.mapper.ClientePersistenceMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.java.Log;
@@ -22,136 +20,133 @@ import java.util.Optional;
 
 @Log
 @RequiredArgsConstructor
-public final class ClienteRepositoryPostgreSQL
-    implements SaveClientePort,
+public final class ClienteRepositoryPostgreSQL implements
+        SaveClientePort,
         UpdateClientePort,
         GetClienteByIdPort,
         GetClienteByEmailPort,
         GetAllClientePort,
         DeleteClientePort {
 
-  private static final String SQL_INSERT =
-      "INSERT INTO cliente "
-      + "(id, name, email, password, role, status, created_at, updated_at) "
-      + "VALUES (?, ?, ?, ?, ?, ?, NOW(), NOW())";
+    private static final String SQL_INSERT =
+            "INSERT INTO clientes (id, name, email, password, role, status, calle, barrio, ciudad) " +
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
-  private static final String SQL_UPDATE =
-      "UPDATE cliente SET name = ?, email = ?, password = ?, role = ?, status = ?, updated_at = NOW() "
-      + "WHERE id = ?";
+    private static final String SQL_UPDATE =
+            "UPDATE clientes SET nombre = ?, email = ?, password = ?, role = ?, status = ?, calle = ?, barrio = ?, ciudad = ?, updated_at = NOW() " +
+                    "WHERE id = ?";
 
-  private static final String SQL_SELECT_BY_ID =
-      "SELECT id, name, email, password, role, status, created_at, updated_at "
-      + "FROM cliente "
-      + "WHERE id = ? LIMIT 1";
+    private static final String SQL_SELECT_BY_ID =
+            "SELECT id, name, email, password, role, status, created_at, updated_at, calle, barrio, ciudad " +
+                    "FROM clientes WHERE id = ? LIMIT 1";
 
-  private static final String SQL_SELECT_BY_EMAIL =
-      "SELECT id, name, email, password, role, status, created_at, updated_at "
-      + "FROM cliente "
-      + "WHERE email = ? LIMIT 1";
+    private static final String SQL_SELECT_BY_EMAIL =
+            "SELECT id, name, email, password, role, status, created_at, updated_at, calle, barrio, ciudad " +
+                    "FROM clientes WHERE email = ? LIMIT 1";
 
-  private static final String SQL_SELECT_ALL =
-      "SELECT id, name, email, password, role, status, created_at, updated_at "
-      + "FROM cliente "
-      + "ORDER BY name ASC";
+    private static final String SQL_SELECT_ALL =
+            "SELECT id, name, email, password, role, status, created_at, updated_at, calle, barrio, ciudad " +
+                    "FROM clientes ORDER BY name ASC";
 
-  private static final String SQL_DELETE =
-        "DELETE FROM cliente "
-        + "WHERE id = ?";
+    private static final String SQL_DELETE =
+            "DELETE FROM clientes WHERE id = ?";
 
-  private final Connection connection;
+    private final Connection connection;
 
-  @Override
-  public ClienteModel save(final ClienteModel cliente) {
-    final ClientePersistenceDto dto = ClientePersistenceMapper.fromModelToDto(cliente);
-    executeSave(dto);
-    return findByIdOrFail(cliente.getId());
-  }
-
-  @Override
-  public ClienteModel update(final ClienteModel cliente) {
-    final ClientePersistenceDto dto = ClientePersistenceMapper.fromModelToDto(cliente);
-    executeUpdate(dto);
-    return findByIdOrFail(cliente.getId());
-  }
-
-  @Override
-  public Optional<ClienteModel> getById(final ClienteId clienteId) {
-    try (final PreparedStatement statement = connection.prepareStatement(SQL_SELECT_BY_ID)) {
-      statement.setString(1, clienteId.value());
-      final ResultSet resultSet = statement.executeQuery();
-      if (!resultSet.next()) {
-        return Optional.empty();
-      }
-      return Optional.of(ClientePersistenceMapper.fromResultSetToModel(resultSet));
-    } catch (final SQLException exception) {
-      throw PersistenceException.becauseFindByIdFailed(clienteId.value(), exception);
+    @Override
+    public ClienteModel save(ClienteModel cliente) {
+        ClientePersistenceDto dto = ClientePersistenceMapper.fromModelToDto(cliente);
+        executeSave(dto);
+        return findByIdOrFail(cliente.getId());
     }
-  }
 
-  @Override
-  public Optional<ClienteModel> getByEmail(final ClienteEmail email) {
-    try (final PreparedStatement statement = connection.prepareStatement(SQL_SELECT_BY_EMAIL)) {
-      statement.setString(1, email.value());
-      final ResultSet resultSet = statement.executeQuery();
-      if (!resultSet.next()) {
-        return Optional.empty();
-      }
-      return Optional.of(ClientePersistenceMapper.fromResultSetToModel(resultSet));
-    } catch (final SQLException exception) {
-      throw PersistenceException.becauseFindByEmailFailed(email.value(), exception);
+    @Override
+    public ClienteModel update(ClienteModel cliente) {
+        ClientePersistenceDto dto = ClientePersistenceMapper.fromModelToDto(cliente);
+        executeUpdate(dto);
+        return findByIdOrFail(cliente.getId());
     }
-  }
 
-  @Override
-  public List<ClienteModel> getAll() {
-    try (final PreparedStatement statement = connection.prepareStatement(SQL_SELECT_ALL)) {
-      final ResultSet resultSet = statement.executeQuery();
-      return ClientePersistenceMapper.fromResultSetToModelList(resultSet);
-    } catch (final SQLException exception) {
-      throw PersistenceException.becauseFindAllFailed(exception);
+    @Override
+    public Optional<ClienteModel> getById(ClienteId clienteId) {
+        try (PreparedStatement statement = connection.prepareStatement(SQL_SELECT_BY_ID)) {
+            statement.setString(1, clienteId.value());
+            ResultSet rs = statement.executeQuery();
+            if (!rs.next()) return Optional.empty();
+            return Optional.of(ClientePersistenceMapper.fromResultSetToModel(rs));
+        } catch (SQLException e) {
+            throw PersistenceException.becauseFindByIdFailed(clienteId.value(), e);
+        }
     }
-  }
 
-  @Override
-  public void delete(final ClienteId clienteId) {
-    try (final PreparedStatement statement = connection.prepareStatement(SQL_DELETE)) {
-      statement.setString(1, clienteId.value());
-      statement.executeUpdate();
-    } catch (final SQLException exception) {
-      throw PersistenceException.becauseDeleteFailed(clienteId.value(), exception);
+    @Override
+    public Optional<ClienteModel> getByEmail(ClienteEmail email) {
+        try (PreparedStatement statement = connection.prepareStatement(SQL_SELECT_BY_EMAIL)) {
+            statement.setString(1, email.value());
+            ResultSet rs = statement.executeQuery();
+            if (!rs.next()) return Optional.empty();
+            return Optional.of(ClientePersistenceMapper.fromResultSetToModel(rs));
+        } catch (SQLException e) {
+            throw PersistenceException.becauseFindByEmailFailed(email.value(), e);
+        }
     }
-  }
 
-  private void executeSave(final ClientePersistenceDto dto) {
-    try (final PreparedStatement statement = connection.prepareStatement(SQL_INSERT)) {
-      statement.setString(1, dto.id());
-      statement.setString(2, dto.name());
-      statement.setString(3, dto.email());
-      statement.setString(4, dto.password());
-      statement.setString(5, dto.role());
-      statement.setString(6, dto.status());
-      statement.executeUpdate();
-    } catch (final SQLException exception) {
-      throw PersistenceException.becauseSaveFailed(dto.id(), exception);
+    @Override
+    public List<ClienteModel> getAll() {
+        try (PreparedStatement statement = connection.prepareStatement(SQL_SELECT_ALL)) {
+            ResultSet rs = statement.executeQuery();
+            return ClientePersistenceMapper.fromResultSetToModelList(rs);
+        } catch (SQLException e) {
+            throw PersistenceException.becauseFindAllFailed(e);
+        }
     }
-  }
 
-  private void executeUpdate(final ClientePersistenceDto dto) {
-    try (final PreparedStatement statement = connection.prepareStatement(SQL_UPDATE)) {
-      statement.setString(1, dto.name());
-      statement.setString(2, dto.email());
-      statement.setString(3, dto.password());
-      statement.setString(4, dto.role());
-      statement.setString(5, dto.status());
-      statement.setString(6, dto.id());
-      statement.executeUpdate();
-    } catch (final SQLException exception) {
-      throw PersistenceException.becauseUpdateFailed(dto.id(), exception);
+    @Override
+    public void delete(ClienteId clienteId) {
+        try (PreparedStatement statement = connection.prepareStatement(SQL_DELETE)) {
+            statement.setString(1, clienteId.value());
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            throw PersistenceException.becauseDeleteFailed(clienteId.value(), e);
+        }
     }
-  }
 
-  private ClienteModel findByIdOrFail(final ClienteId clienteId) {
-    return getById(clienteId)
-        .orElseThrow(() -> ClienteNotFoundException.becauseIdWasNotFound(clienteId.value()));
-  }
+    private void executeSave(ClientePersistenceDto dto) {
+        try (PreparedStatement statement = connection.prepareStatement(SQL_INSERT)) {
+            statement.setString(1, dto.id());
+            statement.setString(2, dto.name());
+            statement.setString(3, dto.email());
+            statement.setString(4, dto.password());
+            statement.setString(5, dto.role());
+            statement.setString(6, dto.status());
+            statement.setString(7, dto.calle());
+            statement.setString(8, dto.barrio());
+            statement.setString(9, dto.ciudad());
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            throw PersistenceException.becauseSaveFailed(dto.id(), e);
+        }
+    }
+
+    private void executeUpdate(ClientePersistenceDto dto) {
+        try (PreparedStatement statement = connection.prepareStatement(SQL_UPDATE)) {
+            statement.setString(1, dto.name());
+            statement.setString(2, dto.email());
+            statement.setString(3, dto.password());
+            statement.setString(4, dto.role());
+            statement.setString(5, dto.status());
+            statement.setString(6, dto.calle());
+            statement.setString(7, dto.barrio());
+            statement.setString(8, dto.ciudad());
+            statement.setString(9, dto.id());
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            throw PersistenceException.becauseUpdateFailed(dto.id(), e);
+        }
+    }
+
+    private ClienteModel findByIdOrFail(ClienteId id) {
+        return getById(id).orElseThrow(() ->
+                ClienteNotFoundException.becauseIdWasNotFound(id.value()));
+    }
 }

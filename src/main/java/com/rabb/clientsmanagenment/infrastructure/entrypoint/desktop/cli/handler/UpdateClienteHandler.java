@@ -25,16 +25,22 @@ public final class UpdateClienteHandler implements OperationHandler {
     final String password = console.readOptional("New password (leave blank to keep current)    : ");
     final String role     = console.readRequired("Role   (ADMIN / MEMBER / REVIEWER)            : ");
     final String status   = console.readRequired("Status (ACTIVE / INACTIVE / PENDING / BLOCKED): ");
-
+      final String calle    = console.readRequired("New calle                                     : ");
+      final String barrio   = console.readRequired("New barrio                                    : ");
+      final String ciudad   = console.readRequired("New ciudad                                    : ");
     try {
       final ClienteResponse updated = clienteController.updateCliente(
-          new UpdateClienteRequest(
-              id,
-              name,
-              email,
-              password.isBlank() ? null : password,
-              role,
-              status));
+              new UpdateClienteRequest(
+                      id,
+                      name,
+                      email,
+                      password.isBlank() ? null : password,
+                      role,
+                      status,
+                      calle,
+                      barrio,
+                      ciudad
+              ));
       console.println("\n  Cliente updated successfully.");
       printer.print(updated);
     } catch (final ClienteNotFoundException exception) {

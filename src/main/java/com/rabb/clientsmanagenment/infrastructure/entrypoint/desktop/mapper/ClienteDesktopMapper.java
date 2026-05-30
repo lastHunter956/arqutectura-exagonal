@@ -19,7 +19,15 @@ public final class ClienteDesktopMapper {
 
     public static CreateClienteCommand toCreateCommand(final CreateClienteRequest request) {
         return new CreateClienteCommand(
-                request.id(), request.name(), request.email(), request.password(), request.role());
+                request.id(),
+                request.name(),
+                request.email(),
+                request.password(),
+                request.role(),
+                request.status(),
+                request.calle(),
+                request.barrio(),
+                request.ciudad() );
     }
 
     public static UpdateClienteCommand toUpdateCommand(final UpdateClienteRequest request) {
@@ -29,7 +37,10 @@ public final class ClienteDesktopMapper {
                 request.email(),
                 request.password(),
                 request.role(),
-                request.status());
+                request.status(),
+                request.calle(),
+                request.barrio(),
+                request.ciudad());
     }
 
     public static DeleteClienteCommand toDeleteCommand(final String id) {
@@ -49,8 +60,13 @@ public final class ClienteDesktopMapper {
                 cliente.getId().value(),
                 cliente.getName().value(),
                 cliente.getEmail().value(),
+                cliente.getPassword(),
                 cliente.getRole().name(),
-                cliente.getStatus().name());
+                cliente.getStatus().name(),
+                cliente.getDireccion().calle(),
+                cliente.getDireccion().barrio(),
+                cliente.getDireccion().ciudad()
+        );
     }
 
     public static List<ClienteResponse> toResponseList(final List<ClienteModel> clientes) {
