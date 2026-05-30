@@ -16,8 +16,15 @@ public class ClienteModel {
     ClienteStatus status;
     ClienteDireccion direccion;
 
-    private ClienteModel(ClienteId id, ClienteName name, ClienteEmail email, String password,
-                         ClienteRole role, ClienteStatus status, ClienteDireccion direccion) {
+    private ClienteModel(
+            ClienteId id,
+            ClienteName name,
+            ClienteEmail email,
+            String password,
+            ClienteRole role,
+            ClienteStatus status,
+            ClienteDireccion direccion
+    ) {
         this.id = id;
         this.name = name;
         this.email = email;
@@ -28,31 +35,65 @@ public class ClienteModel {
     }
 
     public static ClienteModel create(
-            final ClienteId id,
-            final ClienteName name,
-            final ClienteEmail email,
-            final String password,
-            final ClienteRole role,
-            final ClienteDireccion direccion) {
-        return new ClienteModel(id, name, email, password, role, ClienteStatus.PENDING, direccion);
+            ClienteId id,
+            ClienteName name,
+            ClienteEmail email,
+            String password,
+            ClienteRole role,
+            ClienteDireccion direccion
+    ) {
+        return new ClienteModel(
+                id,
+                name,
+                email,
+                password,
+                role,
+                ClienteStatus.PENDING,
+                direccion
+        );
     }
 
     public static ClienteModel create(
-            final ClienteId id,
-            final ClienteName name,
-            final ClienteEmail email,
-            final String password,
-            final ClienteRole role,
-            final ClienteStatus status,
-            final ClienteDireccion direccion) {
-        return new ClienteModel(id, name, email, password, role, status, direccion);
+            ClienteId id,
+            ClienteName name,
+            ClienteEmail email,
+            String password,
+            ClienteRole role,
+            ClienteStatus status,
+            ClienteDireccion direccion
+    ) {
+        return new ClienteModel(
+                id,
+                name,
+                email,
+                password,
+                role,
+                status,
+                direccion
+        );
     }
 
     public ClienteModel activate() {
-        return new ClienteModel(id, name, email, password, role, ClienteStatus.ACTIVE, direccion);
+        return new ClienteModel(
+                id,
+                name,
+                email,
+                password,
+                role,
+                ClienteStatus.ACTIVE,
+                direccion
+        );
     }
 
     public ClienteModel deactivate() {
-        return new ClienteModel(id, name, email, password, role, ClienteStatus.INACTIVE, direccion);
+        return new ClienteModel(
+                id,
+                name,
+                email,
+                password,
+                role,
+                ClienteStatus.INACTIVE,
+                direccion
+        );
     }
 }

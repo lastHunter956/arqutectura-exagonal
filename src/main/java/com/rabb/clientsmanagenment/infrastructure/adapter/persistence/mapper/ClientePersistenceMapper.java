@@ -10,6 +10,7 @@ import com.rabb.clientsmanagenment.domain.valueobject.ClienteName;
 import com.rabb.clientsmanagenment.infrastructure.adapter.persistence.dto.ClientePersistenceDto;
 import com.rabb.clientsmanagenment.infrastructure.adapter.persistence.entity.ClienteEntity;
 import lombok.experimental.UtilityClass;
+
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -19,6 +20,11 @@ import java.util.List;
 public class ClientePersistenceMapper {
 
     public ClientePersistenceDto fromModelToDto(final ClienteModel cliente) {
+
+        if (cliente.getDireccion() == null) {
+            throw new IllegalStateException("Direccion no puede ser null");
+        }
+
         return new ClientePersistenceDto(
                 cliente.getId().value(),
                 cliente.getName().value(),
@@ -26,9 +32,9 @@ public class ClientePersistenceMapper {
                 cliente.getPassword(),
                 cliente.getRole().name(),
                 cliente.getStatus().name(),
-                cliente.getDireccion().calle() + "," +
-                        cliente.getDireccion().barrio() + "," +
-                        cliente.getDireccion().ciudad()
+                cliente.getDireccion().calle(),
+                cliente.getDireccion().barrio(),
+                cliente.getDireccion().ciudad()
         );
     }
 
@@ -42,14 +48,13 @@ public class ClientePersistenceMapper {
                 rs.getString("status"),
                 rs.getString("created_at"),
                 rs.getString("updated_at"),
-                rs.getString("direccion")
+                rs.getString("calle"),
+                rs.getString("barrio"),
+                rs.getString("ciudad")
         );
     }
 
     public ClienteModel fromEntityToModel(final ClienteEntity entity) {
-
-        String[] partes = entity.direccion().split(",");
-
         return ClienteModel.create(
                 new ClienteId(entity.id()),
                 new ClienteName(entity.name()),
@@ -57,11 +62,7 @@ public class ClientePersistenceMapper {
                 entity.password(),
                 ClienteRole.fromString(entity.role()),
                 ClienteStatus.fromString(entity.status()),
-                new ClienteDireccion(
-                        partes[0],
-                        partes[1],
-                        partes[2]
-                )
+                new ClienteDireccion(entity.calle(), entity.barrio(), entity.ciudad())
         );
     }
 

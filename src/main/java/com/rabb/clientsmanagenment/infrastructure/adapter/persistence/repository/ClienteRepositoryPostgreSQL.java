@@ -29,8 +29,8 @@ public final class ClienteRepositoryPostgreSQL implements
         DeleteClientePort {
 
     private static final String SQL_INSERT =
-            "INSERT INTO clientes (name, email, password, role, status, direccion, created_at, updated_at) " +
-                    "VALUES (?, ?, ?, ?, ?, ?, NOW(), NOW())";
+            "INSERT INTO clientes (name, email, password, role, status, calle, barrio, ciudad, created_at, updated_at) " +
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())";
 
     private static final String SQL_UPDATE =
             "UPDATE clientes SET name=?, email=?, password=?, role=?, status=?, direccion=?, updated_at=NOW() " +
@@ -45,8 +45,8 @@ public final class ClienteRepositoryPostgreSQL implements
                     "FROM clientes WHERE email = ? LIMIT 1";
 
     private static final String SQL_SELECT_ALL =
-            "SELECT id, name, email, password, role, status, created_at, updated_at, calle, barrio, ciudad " +
-                    "FROM clientes ORDER BY name ASC";
+            "SELECT id, name, email, password, role, status, created_at, updated_at, calle, barrio, ciudad\n" +
+                    "FROM clientes";
 
     private static final String SQL_DELETE =
             "DELETE FROM clientes WHERE id = ?";
@@ -119,8 +119,9 @@ public final class ClienteRepositoryPostgreSQL implements
             statement.setString(3, dto.password());
             statement.setString(4, dto.role());
             statement.setString(5, dto.status());
-            statement.setString(6, dto.direccion());
-
+            statement.setString(6, dto.calle());
+            statement.setString(7, dto.barrio());
+            statement.setString(8, dto.ciudad());
             statement.executeUpdate();
 
         } catch (SQLException e) {
@@ -136,8 +137,10 @@ public final class ClienteRepositoryPostgreSQL implements
             st.setString(3, dto.password());
             st.setString(4, dto.role());
             st.setString(5, dto.status());
-            st.setString(6, dto.direccion());
-            st.setString(7, dto.id());
+            st.setString(6, dto.calle());
+            st.setString(7, dto.barrio());
+            st.setString(8, dto.ciudad());
+            st.executeUpdate();
 
             st.executeUpdate();
 

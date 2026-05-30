@@ -9,5 +9,7 @@ public record ClienteEntity(
         String status,
         String createdAt,
         String updatedAt,
-        String direccion
+        String calle,
+        String barrio,
+        String ciudad
 ) {}
