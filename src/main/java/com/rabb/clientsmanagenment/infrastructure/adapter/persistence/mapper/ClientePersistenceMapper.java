@@ -1,4 +1,5 @@
 package com.rabb.clientsmanagenment.infrastructure.adapter.persistence.mapper;
+
 import com.rabb.clientsmanagenment.domain.enums.ClienteRole;
 import com.rabb.clientsmanagenment.domain.enums.ClienteStatus;
 import com.rabb.clientsmanagenment.domain.model.ClienteModel;
@@ -9,7 +10,6 @@ import com.rabb.clientsmanagenment.domain.valueobject.ClienteName;
 import com.rabb.clientsmanagenment.infrastructure.adapter.persistence.dto.ClientePersistenceDto;
 import com.rabb.clientsmanagenment.infrastructure.adapter.persistence.entity.ClienteEntity;
 import lombok.experimental.UtilityClass;
-
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -26,11 +26,10 @@ public class ClientePersistenceMapper {
                 cliente.getPassword(),
                 cliente.getRole().name(),
                 cliente.getStatus().name(),
-                null,
-                null,
-                cliente.getDireccion().calle(),
-                cliente.getDireccion().barrio(),
-                cliente.getDireccion().ciudad());
+                cliente.getDireccion().calle() + "," +
+                        cliente.getDireccion().barrio() + "," +
+                        cliente.getDireccion().ciudad()
+        );
     }
 
     public ClienteEntity fromResultSetToEntity(final ResultSet rs) throws SQLException {
@@ -43,13 +42,13 @@ public class ClientePersistenceMapper {
                 rs.getString("status"),
                 rs.getString("created_at"),
                 rs.getString("updated_at"),
-                rs.getString("calle"),
-                rs.getString("barrio"),
-                rs.getString("ciudad"));
+                rs.getString("direccion")
+        );
     }
 
-    public ClienteModel fromResultSetToModel(final ResultSet rs) throws SQLException {
-        ClienteEntity entity = fromResultSetToEntity(rs);
+    public ClienteModel fromEntityToModel(final ClienteEntity entity) {
+
+        String[] partes = entity.direccion().split(",");
 
         return ClienteModel.create(
                 new ClienteId(entity.id()),
@@ -58,17 +57,23 @@ public class ClientePersistenceMapper {
                 entity.password(),
                 ClienteRole.fromString(entity.role()),
                 ClienteStatus.fromString(entity.status()),
-                new ClienteDireccion(entity.calle(), entity.barrio(), entity.ciudad())
+                new ClienteDireccion(
+                        partes[0],
+                        partes[1],
+                        partes[2]
+                )
         );
     }
 
-    public List<ClienteModel> fromResultSetToModelList(final ResultSet rs) throws SQLException {
-        List<ClienteModel> clientes = new ArrayList<>();
+    public ClienteModel fromResultSetToModel(final ResultSet resultSet) throws SQLException {
+        return fromEntityToModel(fromResultSetToEntity(resultSet));
+    }
 
-        while (rs.next()) {
-            clientes.add(fromResultSetToModel(rs));
+    public List<ClienteModel> fromResultSetToModelList(final ResultSet resultSet) throws SQLException {
+        final List<ClienteModel> clientes = new ArrayList<>();
+        while (resultSet.next()) {
+            clientes.add(fromResultSetToModel(resultSet));
         }
-
         return clientes;
     }
 }

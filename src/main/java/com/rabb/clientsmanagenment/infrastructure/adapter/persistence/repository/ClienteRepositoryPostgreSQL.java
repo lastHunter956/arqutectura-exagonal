@@ -29,12 +29,12 @@ public final class ClienteRepositoryPostgreSQL implements
         DeleteClientePort {
 
     private static final String SQL_INSERT =
-            "INSERT INTO clientes (id, name, email, password, role, status, calle, barrio, ciudad) " +
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            "INSERT INTO clientes (name, email, password, role, status, direccion, created_at, updated_at) " +
+                    "VALUES (?, ?, ?, ?, ?, ?, NOW(), NOW())";
 
     private static final String SQL_UPDATE =
-            "UPDATE clientes SET nombre = ?, email = ?, password = ?, role = ?, status = ?, calle = ?, barrio = ?, ciudad = ?, updated_at = NOW() " +
-                    "WHERE id = ?";
+            "UPDATE clientes SET name=?, email=?, password=?, role=?, status=?, direccion=?, updated_at=NOW() " +
+                    "WHERE id=?";
 
     private static final String SQL_SELECT_BY_ID =
             "SELECT id, name, email, password, role, status, created_at, updated_at, calle, barrio, ciudad " +
@@ -113,33 +113,34 @@ public final class ClienteRepositoryPostgreSQL implements
 
     private void executeSave(ClientePersistenceDto dto) {
         try (PreparedStatement statement = connection.prepareStatement(SQL_INSERT)) {
-            statement.setString(1, dto.id());
-            statement.setString(2, dto.name());
-            statement.setString(3, dto.email());
-            statement.setString(4, dto.password());
-            statement.setString(5, dto.role());
-            statement.setString(6, dto.status());
-            statement.setString(7, dto.calle());
-            statement.setString(8, dto.barrio());
-            statement.setString(9, dto.ciudad());
+
+            statement.setString(1, dto.name());
+            statement.setString(2, dto.email());
+            statement.setString(3, dto.password());
+            statement.setString(4, dto.role());
+            statement.setString(5, dto.status());
+            statement.setString(6, dto.direccion());
+
             statement.executeUpdate();
+
         } catch (SQLException e) {
             throw PersistenceException.becauseSaveFailed(dto.id(), e);
         }
     }
 
     private void executeUpdate(ClientePersistenceDto dto) {
-        try (PreparedStatement statement = connection.prepareStatement(SQL_UPDATE)) {
-            statement.setString(1, dto.name());
-            statement.setString(2, dto.email());
-            statement.setString(3, dto.password());
-            statement.setString(4, dto.role());
-            statement.setString(5, dto.status());
-            statement.setString(6, dto.calle());
-            statement.setString(7, dto.barrio());
-            statement.setString(8, dto.ciudad());
-            statement.setString(9, dto.id());
-            statement.executeUpdate();
+        try (PreparedStatement st = connection.prepareStatement(SQL_UPDATE)) {
+
+            st.setString(1, dto.name());
+            st.setString(2, dto.email());
+            st.setString(3, dto.password());
+            st.setString(4, dto.role());
+            st.setString(5, dto.status());
+            st.setString(6, dto.direccion());
+            st.setString(7, dto.id());
+
+            st.executeUpdate();
+
         } catch (SQLException e) {
             throw PersistenceException.becauseUpdateFailed(dto.id(), e);
         }

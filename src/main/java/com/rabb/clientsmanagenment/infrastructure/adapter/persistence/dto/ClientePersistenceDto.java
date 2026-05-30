@@ -9,6 +9,5 @@ public record ClientePersistenceDto(
         String status,
         String createdAt,
         String updatedAt,
-        String calle,
-        String barrio,
-        String ciudad) {}
+        String direccion
+) {}
