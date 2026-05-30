@@ -7,9 +7,7 @@ import com.rabb.clientsmanagenment.application.service.dto.query.GetClienteByIdQ
 import com.rabb.clientsmanagenment.domain.enums.ClienteRole;
 import com.rabb.clientsmanagenment.domain.enums.ClienteStatus;
 import com.rabb.clientsmanagenment.domain.model.ClienteModel;
-import com.rabb.clientsmanagenment.domain.valueobject.ClienteEmail;
-import com.rabb.clientsmanagenment.domain.valueobject.ClienteId;
-import com.rabb.clientsmanagenment.domain.valueobject.ClienteName;
+import com.rabb.clientsmanagenment.domain.valueobject.*;
 import lombok.experimental.UtilityClass;
 
 @UtilityClass
@@ -21,7 +19,8 @@ public class ClienteApplicationMapper {
                 new ClienteName(command.name()),
                 new ClienteEmail(command.email()),
                 command.password(),
-                ClienteRole.fromString(command.role())
+                ClienteRole.fromString(command.role()),
+                new ClienteDireccion(command.calle(), command.barrio(), command.ciudad())
         );
     }
 
@@ -32,7 +31,8 @@ public class ClienteApplicationMapper {
                 new ClienteEmail(command.email()),
                 command.password() != null ? command.password() : currentPassword,
                 ClienteRole.fromString(command.role()),
-                ClienteStatus.fromString(command.status())
+                ClienteStatus.fromString(command.status()),
+                new ClienteDireccion(command.calle(), command.barrio(), command.ciudad())
         );
     }
 
