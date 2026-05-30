@@ -3,7 +3,6 @@ package com.rabb.clientsmanagenment.infrastructure.adapter.persistence.mapper;
 import com.rabb.clientsmanagenment.domain.enums.ClienteRole;
 import com.rabb.clientsmanagenment.domain.enums.ClienteStatus;
 import com.rabb.clientsmanagenment.domain.model.ClienteModel;
-import com.rabb.clientsmanagenment.domain.valueobject.ClienteDireccion;
 import com.rabb.clientsmanagenment.domain.valueobject.ClienteEmail;
 import com.rabb.clientsmanagenment.domain.valueobject.ClienteId;
 import com.rabb.clientsmanagenment.domain.valueobject.ClienteName;

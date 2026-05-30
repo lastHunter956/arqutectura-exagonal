@@ -1,6 +1,5 @@
 package com.rabb.clientsmanagenment.domain.valueobject;
 
-import com.jcaa.usersmanagement.domain.exception.InvalidUserNameException;
 import com.rabb.clientsmanagenment.domain.exception.InvalidClienteNameException;
 
 import javax.naming.InvalidNameException;
