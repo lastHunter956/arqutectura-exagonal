@@ -9,7 +9,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public enum MenuOption {
 
-  LIST_CLIENTES(1, "List all clients"),
+  LIST_CLIENTE(1, "List all clients"),
   FIND_CLIENTE(2, "Find client by ID"),
   CREATE_CLIENTE(3, "Create client"),
   UPDATE_CLIENTE(4, "Update client"),

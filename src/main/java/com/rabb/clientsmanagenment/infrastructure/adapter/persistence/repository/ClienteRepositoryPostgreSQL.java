@@ -31,31 +31,31 @@ public final class ClienteRepositoryPostgreSQL
         DeleteClientePort {
 
   private static final String SQL_INSERT =
-      "INSERT INTO clientes "
+      "INSERT INTO cliente "
       + "(id, name, email, password, role, status, created_at, updated_at) "
       + "VALUES (?, ?, ?, ?, ?, ?, NOW(), NOW())";
 
   private static final String SQL_UPDATE =
-      "UPDATE clientes SET name = ?, email = ?, password = ?, role = ?, status = ?, updated_at = NOW() "
+      "UPDATE cliente SET name = ?, email = ?, password = ?, role = ?, status = ?, updated_at = NOW() "
       + "WHERE id = ?";
 
   private static final String SQL_SELECT_BY_ID =
       "SELECT id, name, email, password, role, status, created_at, updated_at "
-      + "FROM clientes "
+      + "FROM cliente "
       + "WHERE id = ? LIMIT 1";
 
   private static final String SQL_SELECT_BY_EMAIL =
       "SELECT id, name, email, password, role, status, created_at, updated_at "
-      + "FROM clientes "
+      + "FROM cliente "
       + "WHERE email = ? LIMIT 1";
 
   private static final String SQL_SELECT_ALL =
       "SELECT id, name, email, password, role, status, created_at, updated_at "
-      + "FROM clientes "
+      + "FROM cliente "
       + "ORDER BY name ASC";
 
   private static final String SQL_DELETE =
-        "DELETE FROM clientes "
+        "DELETE FROM cliente "
         + "WHERE id = ?";
 
   private final Connection connection;

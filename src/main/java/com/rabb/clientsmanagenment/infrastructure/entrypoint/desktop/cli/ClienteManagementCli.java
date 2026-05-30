@@ -1,38 +1,33 @@
-package com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli;
+package com.rabb.clientsmanagenment.infrastructure.entrypoint.desktop.cli;
 
-import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.CreateUserHandler;
-import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.DeleteUserHandler;
-import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.FindUserByIdHandler;
-import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.ListUsersHandler;
-import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.LoginHandler;
-import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.OperationHandler;
-import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.UpdateUserHandler;
-import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.io.ConsoleIO;
-import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.io.UserResponsePrinter;
-import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.menu.MenuOption;
-import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.UserController;
+import com.rabb.clientsmanagenment.infrastructure.entrypoint.desktop.cli.handler.*;
+import com.rabb.clientsmanagenment.infrastructure.entrypoint.desktop.cli.io.ClienteResponsePrinter;
+import com.rabb.clientsmanagenment.infrastructure.entrypoint.desktop.cli.io.ConsoleIO;
+import com.rabb.clientsmanagenment.infrastructure.entrypoint.desktop.cli.menu.MenuOption;
+import com.rabb.clientsmanagenment.infrastructure.entrypoint.desktop.controller.ClienteController;
 import jakarta.validation.ConstraintViolationException;
-import java.util.Map;
-import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 
+import java.util.Map;
+import java.util.Optional;
+
 @RequiredArgsConstructor
-public final class UserManagementCli {
+public final class ClienteManagementCli {
 
   private static final String BANNER =
       """
       ==========================================
-           Users Management System
+           Clientes Management System
       ==========================================""";
 
   private static final String MENU_BORDER = "  ==========================================";
 
-  private final UserController userController;
+  private final ClienteController clienteController;
   private final ConsoleIO console;
 
   public void start() {
     console.println(BANNER);
-    final UserResponsePrinter printer = new UserResponsePrinter(console);
+    final ClienteResponsePrinter printer = new ClienteResponsePrinter(console);
     runLoop(buildHandlers(printer));
   }
 
@@ -67,14 +62,14 @@ public final class UserManagementCli {
     }
   }
 
-  private Map<MenuOption, OperationHandler> buildHandlers(final UserResponsePrinter printer) {
+  private Map<MenuOption, OperationHandler> buildHandlers(final ClienteResponsePrinter printer) {
     return Map.of(
-        MenuOption.LIST_USERS,  new ListUsersHandler(userController, printer),
-        MenuOption.FIND_USER,   new FindUserByIdHandler(userController, console, printer),
-        MenuOption.CREATE_USER, new CreateUserHandler(userController, console, printer),
-        MenuOption.UPDATE_USER, new UpdateUserHandler(userController, console, printer),
-        MenuOption.DELETE_USER, new DeleteUserHandler(userController, console),
-        MenuOption.LOGIN,       new LoginHandler(userController, console, printer));
+        MenuOption.LIST_CLIENTE,  new ListClienteHandler(clienteController, printer),
+        MenuOption.FIND_CLIENTE,  new FindClienteByIdHandler(clienteController, console, printer),
+        MenuOption.CREATE_CLIENTE, new CreateClienteHandler(clienteController, console, printer),
+        MenuOption.UPDATE_CLIENTE, new UpdateClienteHandler(clienteController, console, printer),
+        MenuOption.DELETE_CLIENTE, new DeleteClienteHandler(clienteController, console),
+        MenuOption.LOGIN,       new LoginHandler(clienteController, console, printer));
   }
 
   private void printMenu() {
