@@ -25,7 +25,7 @@ import java.util.Optional;
 
 @Log
 @RequiredArgsConstructor
-public final class UserRepositoryMySQL
+public final class UserRepositoryPostgreSQL
     implements SaveUserPort,
         UpdateUserPort,
         GetUserByIdPort,

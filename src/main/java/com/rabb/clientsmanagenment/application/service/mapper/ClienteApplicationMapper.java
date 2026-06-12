@@ -20,7 +20,9 @@ public class ClienteApplicationMapper {
                 new ClienteEmail(command.email()),
                 command.password(),
                 ClienteRole.fromString(command.role()),
-                new ClienteDireccion(command.calle(), command.barrio(), command.ciudad())
+                new ClienteCalle(command.calle()),
+                new ClienteBarrio(command.barrio()),
+                new ClienteCiudad(command.ciudad())
         );
     }
 
@@ -32,7 +34,9 @@ public class ClienteApplicationMapper {
                 command.password() != null ? command.password() : currentPassword,
                 ClienteRole.fromString(command.role()),
                 ClienteStatus.fromString(command.status()),
-                new ClienteDireccion(command.calle(), command.barrio(), command.ciudad())
+                new ClienteCalle(command.calle()),
+                new ClienteBarrio(command.barrio()),
+                new ClienteCiudad(command.ciudad())
         );
     }
 

@@ -1,4 +1,4 @@
-package com.rabb.clientsmanagenment.infrastructure.config;
+package com.jcaa.shared.infrastructure.config;
 
 public final class ConfigurationException extends RuntimeException {
 

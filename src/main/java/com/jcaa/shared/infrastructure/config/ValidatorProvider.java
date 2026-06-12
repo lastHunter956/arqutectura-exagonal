@@ -1,4 +1,5 @@
-package com.rabb.clientsmanagenment.infrastructure.config;
+package com.jcaa.shared.infrastructure.config;
+
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
