@@ -18,8 +18,9 @@ public class ClienteApplicationMapper {
                 new ClienteId(command.id()),
                 new ClienteName(command.name()),
                 new ClienteEmail(command.email()),
-                command.password(),
+                ClientePassword.fromPlainText(command.password()),
                 ClienteRole.fromString(command.role()),
+                ClienteStatus.fromString(command.status()),
                 new ClienteCalle(command.calle()),
                 new ClienteBarrio(command.barrio()),
                 new ClienteCiudad(command.ciudad())
@@ -27,11 +28,15 @@ public class ClienteApplicationMapper {
     }
 
     public ClienteModel fromUpdateCommandToModel(final UpdateClienteCommand command, final String currentPassword) {
+        final ClientePassword password = command.password() != null 
+                ? ClientePassword.fromPlainText(command.password()) 
+                : ClientePassword.fromHash(currentPassword);
+                
         return ClienteModel.create(
                 new ClienteId(command.id()),
                 new ClienteName(command.name()),
                 new ClienteEmail(command.email()),
-                command.password() != null ? command.password() : currentPassword,
+                password,
                 ClienteRole.fromString(command.role()),
                 ClienteStatus.fromString(command.status()),
                 new ClienteCalle(command.calle()),

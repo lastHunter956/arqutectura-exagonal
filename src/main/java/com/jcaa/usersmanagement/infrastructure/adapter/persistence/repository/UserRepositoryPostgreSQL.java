@@ -20,6 +20,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Types;
 import java.util.List;
 import java.util.Optional;
 
@@ -36,10 +37,10 @@ public final class UserRepositoryPostgreSQL
   private static final String SQL_INSERT =
       "INSERT INTO users "
       + "(id, name, email, password, role, status, created_at, updated_at) "
-      + "VALUES (?, ?, ?, ?, ?, ?, NOW(), NOW())";
+      + "VALUES (?, ?, ?, ?, ?::user_role, ?::user_status, NOW(), NOW())";
 
   private static final String SQL_UPDATE =
-      "UPDATE users SET name = ?, email = ?, password = ?, role = ?, status = ?, updated_at = NOW() "
+      "UPDATE users SET name = ?, email = ?, password = ?, role = ?::user_role, status = ?::user_status, updated_at = NOW() "
       + "WHERE id = ?";
 
   private static final String SQL_SELECT_BY_ID =
@@ -131,8 +132,8 @@ public final class UserRepositoryPostgreSQL
       statement.setString(2, dto.name());
       statement.setString(3, dto.email());
       statement.setString(4, dto.password());
-      statement.setString(5, dto.role());
-      statement.setString(6, dto.status());
+      statement.setObject(5, dto.role(), Types.OTHER);
+      statement.setObject(6, dto.status(), Types.OTHER);
       statement.executeUpdate();
     } catch (final SQLException exception) {
       throw PersistenceException.becauseSaveFailed(dto.id(), exception);
@@ -144,8 +145,8 @@ public final class UserRepositoryPostgreSQL
       statement.setString(1, dto.name());
       statement.setString(2, dto.email());
       statement.setString(3, dto.password());
-      statement.setString(4, dto.role());
-      statement.setString(5, dto.status());
+      statement.setObject(4, dto.role(), Types.OTHER);
+      statement.setObject(5, dto.status(), Types.OTHER);
       statement.setString(6, dto.id());
       statement.executeUpdate();
     } catch (final SQLException exception) {

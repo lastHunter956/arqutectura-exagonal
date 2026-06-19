@@ -15,6 +15,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Types;
 import java.util.List;
 import java.util.Optional;
 
@@ -30,10 +31,10 @@ public final class ClienteRepositoryPostgreSQL implements
 
     private static final String SQL_INSERT =
             "INSERT INTO clientes (id, name, email, password, role, status, calle, barrio, ciudad, created_at, updated_at) " +
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())";
+                    "VALUES (?, ?, ?, ?, ?::cliente_role, ?::cliente_status, ?, ?, ?, NOW(), NOW())";
 
     private static final String SQL_UPDATE =
-            "UPDATE clientes SET name=?, email=?, password=?, role=?, status=?, calle=?, barrio=?, ciudad=?, updated_at=NOW() " +
+            "UPDATE clientes SET name=?, email=?, password=?, role=?::cliente_role, status=?::cliente_status, calle=?, barrio=?, ciudad=?, updated_at=NOW() " +
                     "WHERE id=?";
 
     private static final String SQL_SELECT_BY_ID =
@@ -117,8 +118,8 @@ public final class ClienteRepositoryPostgreSQL implements
             statement.setString(2, dto.name());
             statement.setString(3, dto.email());
             statement.setString(4, dto.password());
-            statement.setString(5, dto.role());
-            statement.setString(6, dto.status());
+            statement.setObject(5, dto.role(), Types.OTHER);
+            statement.setObject(6, dto.status(), Types.OTHER);
             statement.setString(7, dto.calle());
             statement.setString(8, dto.barrio());
             statement.setString(9, dto.ciudad());
@@ -133,8 +134,8 @@ public final class ClienteRepositoryPostgreSQL implements
             st.setString(1, dto.name());
             st.setString(2, dto.email());
             st.setString(3, dto.password());
-            st.setString(4, dto.role());
-            st.setString(5, dto.status());
+            st.setObject(4, dto.role(), Types.OTHER);
+            st.setObject(5, dto.status(), Types.OTHER);
             st.setString(6, dto.calle());
             st.setString(7, dto.barrio());
             st.setString(8, dto.ciudad());

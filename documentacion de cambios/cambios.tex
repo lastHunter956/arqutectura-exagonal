@@ -1,0 +1,49 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry}
+\geometry{a4paper, margin=1in}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\title{Documentación de Cambios y Estado del Proyecto}
+\author{Jes\'us martinez}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{Resumen del Proyecto}
+El proyecto \texttt{users-management-desktop-hexagonal-ddd} es una aplicación de escritorio desarrollada en Java que sigue los principios de la Arquitectura Hexagonal y el Diseño Orientado al Dominio (DDD). El objetivo principal es la gestión de usuarios y clientes.
+
+\section{Arquitectura}
+La estructura del proyecto está organizada en tres áreas principales:
+\begin{itemize}
+    \item \textbf{com.jcaa.shared}: Contiene la lógica y configuración compartida entre los diferentes contextos, incluyendo la persistencia base y la publicación de eventos de dominio.
+    \item \textbf{com.jcaa.usersmanagement}: Bounded Context encargado de la gestión de usuarios (CRUD, autenticación, notificaciones por email).
+    \item \textbf{com.rabb.clientsmanagenment}: Bounded Context encargado de la gestión de clientes, integrando recientemente atributos de dirección detallados.
+\end{itemize}
+
+Cada contexto se divide en las capas clásicas de la arquitectura hexagonal: \texttt{domain}, \texttt{application} (puertos y servicios) e \texttt{infrastructure} (adaptadores).
+
+\section{Últimos Cambios Realizados}
+Basado en el historial de Git (\texttt{git log}), los cambios más recientes incluyen:
+\begin{enumerate}
+    \item \textbf{Refactorización de Infraestructura Compartida}: Se unificó la lógica de configuración y persistencia para asegurar la consistencia, especialmente enfocada en PostgreSQL.
+    \item \textbf{Dominio de Clientes}: Se incorporaron entidades de valor para direcciones (\texttt{Barrio}, \texttt{Calle}, \texttt{Ciudad}) dentro del modelo de \texttt{Cliente}.
+    \item \textbf{Ajustes de CRUDL de Clientes}: Finalización de las operaciones de creación, lectura, actualización y borrado para clientes, incluyendo mapeo de nuevos atributos.
+    \item \textbf{Sincronización de Base de Datos}: Mejoras en \texttt{DatabaseConnectionFactory} y \texttt{AppProperties} para una gestión de conexiones más robusta.
+\end{enumerate}
+
+\section{Estado Actual del Proyecto}
+El proyecto se encuentra en una fase de consolidación de infraestructura. Actualmente:
+\begin{itemize}
+    \item Se han refactorizado los adaptadores de persistencia y email para usar configuraciones compartidas.
+    \item Existe trabajo en progreso (\texttt{dirty state}) en varios archivos clave, incluyendo servicios de aplicación (\texttt{UpdateClienteService}, \texttt{CreateUserService}) y mappers.
+    \item Se están integrando nuevos eventos de dominio en el paquete \texttt{shared}.
+    \item La cobertura de pruebas se ha mantenido actualizada con los cambios en los servicios y la configuración de la aplicación.
+\end{itemize}
+
+\end{document}

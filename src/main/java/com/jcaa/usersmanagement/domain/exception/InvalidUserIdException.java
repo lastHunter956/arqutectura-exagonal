@@ -11,4 +11,8 @@ public final class InvalidUserIdException extends DomainException {
   public static InvalidUserIdException becauseValueIsEmpty() {
     return new InvalidUserIdException(MESSAGE_EMPTY);
   }
+
+  public static InvalidUserIdException becauseFormatIsInvalid(final String value) {
+    return new InvalidUserIdException(String.format("The user id '%s' has an invalid format. It must be a valid UUID.", value));
+  }
 }

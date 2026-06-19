@@ -3,6 +3,7 @@ package com.jcaa.usersmanagement.infrastructure.config;
 import static org.junit.jupiter.api.Assertions.*;
 
 import jakarta.validation.ConstraintViolation;
+import com.jcaa.shared.infrastructure.config.ValidatorProvider;
 import jakarta.validation.Validator;
 import jakarta.validation.constraints.NotNull;
 import java.util.Set;

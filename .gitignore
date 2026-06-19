@@ -11,6 +11,10 @@ target/
 *.iws
 *.iml
 *.ipr
+docker-compose.yml
+Dockerfile
+Makefile
+README.docker.md
 
 ### Eclipse ###
 .apt_generated

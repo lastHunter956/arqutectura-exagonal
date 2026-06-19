@@ -11,8 +11,8 @@ public final class ClientePassword {
 
   private final String value;
 
-  private ClientePassword(final String value) {
-    this.value = value;
+  public ClientePassword(final String value) {
+    this.value = Objects.requireNonNull(value, "Password hash cannot be null");
   }
 
   /**
@@ -33,7 +33,6 @@ public final class ClientePassword {
    * Crea un CLientePassword desde un hash ya almacenado en base de datos. No re-valida ni re-hashea.
    */
   public static ClientePassword fromHash(final String hash) {
-    Objects.requireNonNull(hash, "Password hash cannot be null");
     return new ClientePassword(hash);
   }
 
@@ -53,8 +52,8 @@ public final class ClientePassword {
   @Override
   public boolean equals(final Object other) {
     if (this == other) return true;
-    if (!(other instanceof ClientePassword userPassword)) return false; // NOSONAR: rama instanceof no testeable sin warnings
-    return Objects.equals(value, userPassword.value);
+    if (!(other instanceof ClientePassword clientePassword)) return false; 
+    return Objects.equals(value, clientePassword.value);
   }
 
   @Override

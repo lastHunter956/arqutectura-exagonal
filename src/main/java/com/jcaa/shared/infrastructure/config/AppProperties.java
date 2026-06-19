@@ -31,6 +31,15 @@ public final class AppProperties {
   }
 
   public String get(final String key) {
+    // 1. Intentar obtener de variables de entorno (específico para Docker)
+    // Convertimos db.host -> DB_HOST
+    final String envKey = key.toUpperCase().replace(".", "_");
+    final String envValue = System.getenv(envKey);
+    if (envValue != null) {
+      return envValue;
+    }
+
+    // 2. Intentar obtener del archivo properties
     final String value = properties.getProperty(key);
     Objects.requireNonNull(value, "Property not found in " + PROPERTIES_FILE + ": " + key);
     return value;

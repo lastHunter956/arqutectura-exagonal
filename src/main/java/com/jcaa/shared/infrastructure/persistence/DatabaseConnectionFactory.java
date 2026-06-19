@@ -1,5 +1,6 @@
 package com.jcaa.shared.infrastructure.persistence;
 
+import com.jcaa.usersmanagement.infrastructure.adapter.persistence.exception.PersistenceException;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -14,7 +15,7 @@ public final class DatabaseConnectionFactory {
     try {
       return DriverManager.getConnection(url, config.username(), config.password());
     } catch (final SQLException exception) {
-      throw new RuntimeException("Error connecting to the database", exception);
+      throw PersistenceException.becauseConnectionFailed(exception);
     }
   }
 }

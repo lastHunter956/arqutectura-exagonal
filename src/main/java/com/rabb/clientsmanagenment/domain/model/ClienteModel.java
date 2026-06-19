@@ -11,14 +11,14 @@ public class ClienteModel {
     ClienteId id;
     ClienteName name;
     ClienteEmail email;
-    String password;
+    ClientePassword password;
     ClienteRole role;
     ClienteStatus status;
     ClienteCalle calle;
     ClienteBarrio barrio;
     ClienteCiudad ciudad;
 
-    private ClienteModel(ClienteId id, ClienteName name, ClienteEmail email, String password,
+    private ClienteModel(ClienteId id, ClienteName name, ClienteEmail email, ClientePassword password,
                          ClienteRole role, ClienteStatus status,  ClienteCalle calle,  ClienteBarrio barrio, ClienteCiudad ciudad) {
         this.id = id;
         this.name = name;
@@ -35,11 +35,11 @@ public class ClienteModel {
             final ClienteId id,
             final ClienteName name,
             final ClienteEmail email,
-            final String password,
+            final ClientePassword password,
             final ClienteRole role,
             final ClienteCalle calle,
-    final ClienteBarrio barrio,
-    final ClienteCiudad ciudad)
+            final ClienteBarrio barrio,
+            final ClienteCiudad ciudad)
              {
         return new ClienteModel(id, name, email, password, role, ClienteStatus.PENDING, calle, barrio, ciudad);
     }
@@ -48,14 +48,14 @@ public class ClienteModel {
             final ClienteId id,
             final ClienteName name,
             final ClienteEmail email,
-            final String password,
+            final ClientePassword password,
             final ClienteRole role,
             final ClienteStatus status,
-             final ClienteCalle calle,
+            final ClienteCalle calle,
             final ClienteBarrio barrio,
             final ClienteCiudad ciudad)
              {
-        return new ClienteModel(id, name, email, password, role, status,calle, barrio, ciudad);
+        return new ClienteModel(id, name, email, password, role, status, calle, barrio, ciudad);
     }
 
     public ClienteModel activate() {

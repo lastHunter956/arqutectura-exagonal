@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mockStatic;
 
 import com.jcaa.usersmanagement.domain.exception.EmailSenderException;
+import com.jcaa.shared.infrastructure.email.SmtpConfig;
 import com.jcaa.usersmanagement.domain.model.EmailDestinationModel;
 import java.lang.reflect.Field;
 import javax.mail.Message;

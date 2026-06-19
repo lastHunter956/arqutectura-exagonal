@@ -1,0 +1,250 @@
+\documentclass[11pt,a4paper,oneside]{book}
+
+% ==========================================
+% PAQUETES DE CONFIGURACIÓN Y ESTILO
+% ==========================================
+\usepackage[utf8]{inputenc}
+\usepackage[spanish, es-tabla]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\geometry{top=3cm, bottom=3cm, left=3cm, right=3cm}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{tcolorbox}
+\usepackage{parskip}
+\usepackage{enumitem}
+
+% ==========================================
+% TIKZ PARA DIAGRAMAS
+% Desactivamos caracteres activos de babel para evitar conflictos con TikZ
+% ==========================================
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc}
+
+% ==========================================
+% CONFIGURACIÓN DE COLORES
+% ==========================================
+\definecolor{primaryBlue}{RGB}{0, 51, 102}
+\definecolor{secondaryPurple}{RGB}{102, 0, 102}
+\definecolor{codeBackground}{RGB}{245, 245, 245}
+\definecolor{commentGreen}{RGB}{0, 128, 0}
+\definecolor{keywordBlue}{RGB}{0, 0, 255}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primaryBlue,
+    citecolor=primaryBlue,
+    urlcolor=primaryBlue,
+    pdfauthor={Gemini CLI},
+    pdftitle={Documentacion Tecnica Maestra - Usuarios y Clientes}
+}
+
+% ==========================================
+% CONFIGURACIÓN DE LISTINGS (CÓDIGO)
+% ==========================================
+\lstdefinestyle{javaCode}{
+    backgroundcolor=\color{codeBackground},
+    commentstyle=\color{commentGreen},
+    keywordstyle=\color{keywordBlue}\bfseries,
+    stringstyle=\color{red},
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    numbers=left,
+    numberstyle=\tiny,
+    captionpos=b,
+    language=Java,
+    showstringspaces=false,
+    literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1
+}
+
+% ==========================================
+% CABECERAS Y PIES DE PÁGINA
+% ==========================================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textit{Manual Tecnico Usuarios y Clientes}}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ==========================================
+% INICIO DEL DOCUMENTO
+% ==========================================
+\begin{document}
+
+\shorthandoff{>}
+\shorthandoff{<}
+
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    {\Huge \textbf{Documentacion Tecnica Maestra de Ingenieria}} \\
+    \vspace{1cm}
+    {\Large \textbf{Gestion de Usuarios y Clientes - Arquitectura Hexagonal}} \\
+    \vspace{2cm}
+    \begin{tcolorbox}[colback=primaryBlue!5,colframe=primaryBlue,title=Resumen de Arquitectura]
+        Análisis exhaustivo del código fuente, dependencias, flujos de datos y diseño estratégico basado en DDD y Clean Architecture.
+    \end{tcolorbox}
+    \vfill
+    \textbf{Autor:} Gemini CLI \\
+    \textbf{Fecha:} \today
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\chapter{Introduccion y Alcance}
+
+\section{Descripcion del Sistema}
+El sistema es una aplicación de escritorio robusta diseñada bajo el paradigma de \textbf{Arquitectura Hexagonal} y \textbf{Domain-Driven Design (DDD)}. Su objetivo principal es la administración segregada de dos dominios de negocio:
+\begin{enumerate}
+    \item \textbf{Gestion de Usuarios:} Control de acceso, roles y estados de los operadores.
+    \item \textbf{Gestion de Clientes:} Administración de información comercial, incluyendo una estructura detallada de direcciones.
+\end{enumerate}
+
+\section{Tecnologías y Dependencias}
+El proyecto utiliza Java 17+ y las siguientes librerías gestionadas por Maven:
+\begin{itemize}
+    \item \textbf{Jakarta Bean Validation:} Para validación de DTOs en la capa de aplicación.
+    \item \textbf{PostgreSQL Driver:} Para la persistencia de datos.
+    \item \textbf{Lombok:} Para reducción de código redundante (Boilerplate).
+    \item \textbf{JavaMail:} Para el envío de notificaciones automáticas.
+\end{itemize}
+
+\section{Limitaciones del Sistema}
+\begin{itemize}
+    \item \textbf{Single-Threaded I/O:} Las peticiones de red (DB y Email) bloquean el hilo de ejecución principal.
+    \item \textbf{Persistencia Manual:} No se utiliza un ORM (como Hibernate), lo que requiere gestión manual de SQL y mapeo de ResultSets.
+\end{itemize}
+
+\chapter{Estructura Arquitectonica}
+
+\section{Diagrama de Capas (Hexagono)}
+
+\begin{center}
+\begin{tikzpicture}[
+    node distance=2cm,
+    hex/.style={regular polygon, regular polygon sides=6, draw, fill=blue!10, minimum size=5cm, align=center, thick},
+    port/.style={draw, fill=white, circle, minimum size=1.2cm, font=\scriptsize, align=center},
+    adapter/.style={draw, fill=gray!20, rectangle, rounded corners, minimum width=3cm, minimum height=1.2cm, align=center, font=\scriptsize}
+]
+
+    % Nodos
+    \node (core) [hex] {\textbf{DOMINIO Y}\\\textbf{APLICACIÓN}\\\textit{(Logica Pura)}};
+
+    \node (portIn) [port, left=3.5cm of core] {IN};
+    \node (portOutDB) [port, right=3.5cm of core] {OUT\\(DB)};
+    \node (portOutMail) [port, below right=1.5cm and 1.5cm of core] {OUT\\(Mail)};
+
+    \node (ui) [adapter, left=2.5cm of portIn] {Desktop CLI /\\Controller};
+    \node (db) [adapter, right=2.5cm of portOutDB] {Postgres\\Adapter};
+    \node (mail) [adapter, below=1.5cm of portOutMail] {JavaMail\\Adapter};
+
+    % Flechas
+    \draw [-{Stealth}, thick] (ui) -- (portIn) node[midway, above, font=\tiny] {Usa Casos};
+    \draw [-{Stealth}, thick] (portIn) -- (core);
+    \draw [-{Stealth}, thick] (core) -- (portOutDB);
+    \draw [-{Stealth}, thick] (portOutDB) -- (db) node[midway, above, font=\tiny] {Implementa};
+    \draw [-{Stealth}, thick] (core) -- (portOutMail);
+    \draw [-{Stealth}, thick] (portOutMail) -- (mail) node[midway, above, font=\tiny] {Implementa};
+
+    \node [above=0.3cm of core, text=blue!70!black] {Hexagono Interno};
+\end{tikzpicture}
+\end{center}
+
+\chapter{Analisis de los Modulos de Codigo}
+
+\section{Shared Kernel (\texttt{com.jcaa.shared})}
+Esta capa es el cimiento del sistema. Contiene componentes que cruzan los límites de los Bounded Contexts.
+
+\subsection{\texttt{DatabaseConnectionFactory.java}}
+\textbf{Ruta:} \texttt{shared/infrastructure/persistence/} \\
+Este componente encapsula la creación de conexiones JDBC. Se ha diseñado para ser el único punto que interactúa con \texttt{DriverManager}.
+\begin{itemize}
+    \item \textbf{Justificación:} Centralizar la conexión facilita el cambio de credenciales o de motor de base de datos sin tocar los repositorios.
+    \item \textbf{Seguridad:} Lanza \texttt{PersistenceException} personalizada, ocultando detalles técnicos de SQL a las capas superiores.
+\end{itemize}
+
+\subsection{\texttt{AppProperties.java}}
+Implementa el patrón \textit{Configuration Provider}.
+\begin{lstlisting}[style=javaCode]
+public String get(final String key) {
+    final String envKey = key.toUpperCase().replace(".", "_");
+    final String envValue = System.getenv(envKey);
+    return (envValue != null) ? envValue : properties.getProperty(key);
+}
+\end{lstlisting}
+Esta lógica es vital para la \textbf{Contenerización}. Permite que el mismo código funcione en local (usando el archivo properties) y en Docker (usando variables de entorno).
+
+\section{Bounded Context: Usuarios (\texttt{usersmanagement})}
+
+\subsection{El Dominio (\texttt{UserModel.java})}
+Representa al operador del sistema. No es un simple POJO; es un \textbf{Aggregate Root}.
+\begin{itemize}
+    \item \textbf{Dependencias:} Solo depende de Value Objects internos.
+    \item \textbf{Invariantes:} No permite estados inconsistentes. Si el estatus es \texttt{INACTIVE}, ciertas operaciones de negocio se bloquean automáticamente.
+\end{itemize}
+
+\subsection{Servicio de Aplicacion: \texttt{CreateUserService.java}}
+Implementa la interfaz \texttt{CreateUserUseCase}. Su flujo es:
+\begin{enumerate}
+    \item Recibe \texttt{CreateUserCommand}.
+    \item Ejecuta validación sintáctica mediante el \texttt{Validator} inyectado.
+    \item Verifica duplicidad de email mediante \texttt{GetUserByEmailPort}.
+    \item Crea el modelo de dominio.
+    \item Persiste y \textbf{publica un evento de dominio}.
+\end{enumerate}
+
+\section{Bounded Context: Clientes (\texttt{clientsmanagement})}
+
+\subsection{Estructura de Direccion (Value Objects)}
+Se han creado clases específicas para \texttt{Calle}, \texttt{Barrio} y \texttt{Ciudad}.
+\begin{itemize}
+    \item \textbf{Antes:} Se usaban \texttt{Strings} genéricos.
+    \item \textbf{Ahora:} Cada clase valida su propia longitud y formato. Esto evita que lleguen datos corruptos a la base de datos.
+\end{itemize}
+
+\chapter{Infraestructura y Persistencia}
+
+\section{Mapeo de Datos (Mappers)}
+El sistema utiliza mappers bidireccionales en cada capa:
+\begin{itemize}
+    \item \textbf{DesktopMapper:} De UI DTO a Aplicación Command.
+    \item \textbf{ApplicationMapper:} De Command a Modelo de Dominio.
+    \item \textbf{PersistenceMapper:} De Modelo de Dominio a Entity/ResultSet.
+\end{itemize}
+
+\section{Esquema de Base de Datos}
+Las tablas se han diseñado con integridad referencial.
+\begin{lstlisting}[language=SQL, basicstyle=\ttfamily\small, frame=single]
+CREATE TABLE clients (
+    id VARCHAR(50) PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    calle VARCHAR(255),
+    barrio VARCHAR(100),
+    ciudad VARCHAR(100)
+);
+\end{lstlisting}
+
+\chapter{Guia de Mantenimiento}
+
+\section{Como cambiar la Base de Datos}
+\begin{enumerate}
+    \item Modificar \texttt{AppProperties} o las variables de entorno para apuntar a la nueva URL.
+    \item Si el motor cambia (ej. de Postgres a Oracle), se debe crear una nueva implementación de los \texttt{Repositories} (implementando el \texttt{Port} correspondiente) y registrarla en el \texttt{DependencyContainer}.
+\end{enumerate}
+
+\section{Conclusion}
+La arquitectura elegida garantiza que el sistema pueda evolucionar. Si el día de mañana se requiere una interfaz Web, solo se debe crear un nuevo \texttt{Entrypoint} que use los mismos servicios de aplicación existentes.
+
+\shorthandon{>}
+\shorthandon{<}
+
+\end{document}
