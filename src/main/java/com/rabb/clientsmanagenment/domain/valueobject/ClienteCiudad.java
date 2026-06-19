@@ -17,13 +17,13 @@ public record ClienteCiudad(String value) {
 
     private static void validateNotEmpty(final String normalizedValue) {
         if (normalizedValue.isEmpty()) {
-            throw InvalidClienteCiudadException.becauseValueIsEmpty();
+            throw InvalidClienteCiudadException.becauseValueIsEmpty("city");
         }
     }
 
     private static void validateMinimumLength(final String normalizedValue) {
         if (normalizedValue.length() < MINIMUM_LENGTH) {
-            throw InvalidClienteCiudadException.becauseLengthIsTooShort(MINIMUM_LENGTH);
+            throw InvalidClienteCiudadException.becauseLengthIsTooShort("city", MINIMUM_LENGTH);
         }
     }
 

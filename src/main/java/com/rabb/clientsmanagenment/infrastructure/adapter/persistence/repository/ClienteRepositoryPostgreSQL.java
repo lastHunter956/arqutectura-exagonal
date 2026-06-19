@@ -8,6 +8,7 @@ import com.rabb.clientsmanagenment.domain.valueobject.ClienteId;
 import com.rabb.clientsmanagenment.infrastructure.adapter.persistence.dto.ClientePersistenceDto;
 import com.rabb.clientsmanagenment.infrastructure.adapter.persistence.exception.PersistenceException;
 import com.rabb.clientsmanagenment.infrastructure.adapter.persistence.mapper.ClientePersistenceMapper;
+import java.util.ArrayList;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.java.Log;
 
@@ -15,6 +16,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Types;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,14 +28,16 @@ public final class ClienteRepositoryPostgreSQL implements
         GetClienteByIdPort,
         GetClienteByEmailPort,
         GetAllClientePort,
-        DeleteClientePort {
+        DeleteClientePort,
+        GetAllCiudadesPort,
+        GetClientesByCiudadPort {
 
     private static final String SQL_INSERT =
-            "INSERT INTO clientes (name, email, password, role, status, calle, barrio, ciudad, created_at, updated_at) " +
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())";
+            "INSERT INTO clientes (id, name, email, password, role, status, calle, barrio, ciudad, created_at, updated_at) " +
+                    "VALUES (?, ?, ?, ?, ?::cliente_role, ?::cliente_status, ?, ?, ?, NOW(), NOW())";
 
     private static final String SQL_UPDATE =
-            "UPDATE clientes SET name=?, email=?, password=?, role=?, status=?, direccion=?, updated_at=NOW() " +
+            "UPDATE clientes SET name=?, email=?, password=?, role=?::cliente_role, status=?::cliente_status, calle=?, barrio=?, ciudad=?, updated_at=NOW() " +
                     "WHERE id=?";
 
     private static final String SQL_SELECT_BY_ID =
@@ -45,11 +49,18 @@ public final class ClienteRepositoryPostgreSQL implements
                     "FROM clientes WHERE email = ? LIMIT 1";
 
     private static final String SQL_SELECT_ALL =
-            "SELECT id, name, email, password, role, status, created_at, updated_at, calle, barrio, ciudad\n" +
-                    "FROM clientes";
+            "SELECT id, name, email, password, role, status, created_at, updated_at, calle, barrio, ciudad " +
+                    "FROM clientes ORDER BY name ASC";
 
     private static final String SQL_DELETE =
             "DELETE FROM clientes WHERE id = ?";
+
+    private static final String SQL_SELECT_DISTINCT_CIUDADES =
+            "SELECT DISTINCT ciudad FROM clientes WHERE ciudad IS NOT NULL ORDER BY ciudad ASC";
+
+    private static final String SQL_SELECT_BY_CIUDAD =
+            "SELECT id, name, email, password, role, status, created_at, updated_at, calle, barrio, ciudad " +
+                    "FROM clientes WHERE LOWER(ciudad) = LOWER(?) ORDER BY name ASC";
 
     private final Connection connection;
 
@@ -111,19 +122,43 @@ public final class ClienteRepositoryPostgreSQL implements
         }
     }
 
+    @Override
+    public List<String> getAllCiudades() {
+        try (PreparedStatement statement = connection.prepareStatement(SQL_SELECT_DISTINCT_CIUDADES)) {
+            ResultSet rs = statement.executeQuery();
+            List<String> ciudades = new ArrayList<>();
+            while (rs.next()) {
+                ciudades.add(rs.getString("ciudad"));
+            }
+            return ciudades;
+        } catch (SQLException e) {
+            throw PersistenceException.becauseFindAllCiudadesFailed(e);
+        }
+    }
+
+    @Override
+    public List<ClienteModel> getByCiudad(String ciudad) {
+        try (PreparedStatement statement = connection.prepareStatement(SQL_SELECT_BY_CIUDAD)) {
+            statement.setString(1, ciudad);
+            ResultSet rs = statement.executeQuery();
+            return ClientePersistenceMapper.fromResultSetToModelList(rs);
+        } catch (SQLException e) {
+            throw PersistenceException.becauseFindByCiudadFailed(ciudad, e);
+        }
+    }
+
     private void executeSave(ClientePersistenceDto dto) {
         try (PreparedStatement statement = connection.prepareStatement(SQL_INSERT)) {
-
-            statement.setString(1, dto.name());
-            statement.setString(2, dto.email());
-            statement.setString(3, dto.password());
-            statement.setString(4, dto.role());
-            statement.setString(5, dto.status());
-            statement.setString(6, dto.calle());
-            statement.setString(7, dto.barrio());
-            statement.setString(8, dto.ciudad());
+            statement.setString(1, dto.id());
+            statement.setString(2, dto.name());
+            statement.setString(3, dto.email());
+            statement.setString(4, dto.password());
+            statement.setObject(5, dto.role(), Types.OTHER);
+            statement.setObject(6, dto.status(), Types.OTHER);
+            statement.setString(7, dto.calle());
+            statement.setString(8, dto.barrio());
+            statement.setString(9, dto.ciudad());
             statement.executeUpdate();
-
         } catch (SQLException e) {
             throw PersistenceException.becauseSaveFailed(dto.id(), e);
         }
@@ -131,19 +166,16 @@ public final class ClienteRepositoryPostgreSQL implements
 
     private void executeUpdate(ClientePersistenceDto dto) {
         try (PreparedStatement st = connection.prepareStatement(SQL_UPDATE)) {
-
             st.setString(1, dto.name());
             st.setString(2, dto.email());
             st.setString(3, dto.password());
-            st.setString(4, dto.role());
-            st.setString(5, dto.status());
+            st.setObject(4, dto.role(), Types.OTHER);
+            st.setObject(5, dto.status(), Types.OTHER);
             st.setString(6, dto.calle());
             st.setString(7, dto.barrio());
             st.setString(8, dto.ciudad());
+            st.setString(9, dto.id());
             st.executeUpdate();
-
-            st.executeUpdate();
-
         } catch (SQLException e) {
             throw PersistenceException.becauseUpdateFailed(dto.id(), e);
         }

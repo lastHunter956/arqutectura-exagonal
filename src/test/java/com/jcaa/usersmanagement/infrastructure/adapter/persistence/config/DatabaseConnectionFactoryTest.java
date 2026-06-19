@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+import com.jcaa.shared.infrastructure.persistence.DatabaseConfig;
+import com.jcaa.shared.infrastructure.persistence.DatabaseConnectionFactory;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.exception.PersistenceException;
 import java.sql.Connection;
 import java.sql.DriverManager;

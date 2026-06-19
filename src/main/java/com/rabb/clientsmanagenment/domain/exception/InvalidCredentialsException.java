@@ -1,7 +1,5 @@
 package com.rabb.clientsmanagenment.domain.exception;
 
-import com.jcaa.usersmanagement.domain.exception.DomainException;
-
 public final class InvalidCredentialsException extends DomainException {
 
     private static final String MESSAGE_INVALID_CREDENTIALS = "Correo o contraseña incorrectos.";

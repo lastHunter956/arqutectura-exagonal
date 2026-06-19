@@ -60,12 +60,11 @@ public final class ClienteDesktopMapper {
                 cliente.getId().value(),
                 cliente.getName().value(),
                 cliente.getEmail().value(),
-                cliente.getPassword(),
                 cliente.getRole().name(),
                 cliente.getStatus().name(),
-                cliente.getDireccion().calle(),
-                cliente.getDireccion().barrio(),
-                cliente.getDireccion().ciudad()
+                cliente.getCalle().value(),
+                cliente.getBarrio().value(),
+                cliente.getCiudad().value()
         );
     }
 

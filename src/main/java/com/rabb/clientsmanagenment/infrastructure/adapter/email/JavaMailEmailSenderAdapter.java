@@ -1,10 +1,11 @@
 package com.rabb.clientsmanagenment.infrastructure.adapter.email;
 
+import com.jcaa.shared.infrastructure.email.SmtpConfig;
 import com.rabb.clientsmanagenment.application.port.out.EmailSenderPort;
 import com.rabb.clientsmanagenment.domain.exception.EmailSenderException;
 import com.rabb.clientsmanagenment.domain.model.EmailDestinationModel;
-import com.rabb.clientsmanagenment.infrastructure.adapter.email.SmtpConfig;
 import lombok.extern.java.Log;
+
 import javax.mail.*;
 import javax.mail.internet.InternetAddress;
 import javax.mail.internet.MimeMessage;
@@ -27,7 +28,7 @@ public final class JavaMailEmailSenderAdapter implements EmailSenderPort {
   private final String fromAddress;
   private final String fromName;
 
-  public JavaMailEmailSenderAdapter(final com.rabb.clientsmanagenment.infrastructure.adapter.email.SmtpConfig config) {
+  public JavaMailEmailSenderAdapter(final SmtpConfig config) {
     this.fromAddress = config.fromAddress();
     this.fromName = config.fromName();
     this.mailSession = buildSession(config);
@@ -58,7 +59,7 @@ public final class JavaMailEmailSenderAdapter implements EmailSenderPort {
     return message;
   }
 
-  private static Session buildSession(final com.rabb.clientsmanagenment.infrastructure.adapter.email.SmtpConfig config) {
+  private static Session buildSession(final SmtpConfig config) {
     final Properties properties = buildSmtpProperties(config);
     return Session.getInstance(
         properties,

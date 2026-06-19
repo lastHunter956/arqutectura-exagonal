@@ -17,13 +17,13 @@ public record ClienteBarrio(String value) {
 
     private static void validateNotEmpty(final String normalizedValue) {
         if (normalizedValue.isEmpty()) {
-            throw InvalidClienteNameException.becauseValueIsEmpty();
+            throw InvalidClienteBarrioException.becauseValueIsEmpty("neighborhood");
         }
     }
 
     private static void validateMinimumLength(final String normalizedValue) {
         if (normalizedValue.length() < MINIMUM_LENGTH) {
-            throw InvalidClienteNameException.becauseLengthIsTooShort(MINIMUM_LENGTH);
+            throw InvalidClienteBarrioException.becauseLengthIsTooShort("neighborhood", MINIMUM_LENGTH);
         }
     }
 

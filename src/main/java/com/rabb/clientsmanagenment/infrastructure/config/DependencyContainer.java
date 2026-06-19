@@ -1,11 +1,13 @@
 package com.rabb.clientsmanagenment.infrastructure.config;
 
+import com.jcaa.shared.infrastructure.config.AppProperties;
+import com.jcaa.shared.infrastructure.config.ValidatorProvider;
+import com.jcaa.shared.infrastructure.persistence.DatabaseConfig;
+import com.jcaa.shared.infrastructure.persistence.DatabaseConnectionFactory;
+import com.jcaa.shared.infrastructure.email.SmtpConfig;
 import com.rabb.clientsmanagenment.application.port.in.*;
 import com.rabb.clientsmanagenment.application.service.*;
 import com.rabb.clientsmanagenment.infrastructure.adapter.email.JavaMailEmailSenderAdapter;
-import com.rabb.clientsmanagenment.infrastructure.adapter.email.SmtpConfig;
-import com.rabb.clientsmanagenment.infrastructure.adapter.persistence.config.DatabaseConfig;
-import com.rabb.clientsmanagenment.infrastructure.adapter.persistence.config.DatabaseConnectionFactory;
 import com.rabb.clientsmanagenment.infrastructure.adapter.persistence.repository.ClienteRepositoryPostgreSQL;
 import com.rabb.clientsmanagenment.infrastructure.entrypoint.desktop.controller.ClienteController;
 import jakarta.validation.Validator;
@@ -65,6 +67,12 @@ public final class DependencyContainer {
         final LoginUseCase loginUseCase =
                 new LoginService(clienteRepository, validator);
 
+        final GetAllCiudadesUseCase getAllCiudadesUseCase =
+                new GetAllCiudadesService(clienteRepository);
+
+        final GetClientesByCiudadUseCase getClientesByCiudadUseCase =
+                new GetClientesByCiudadService(clienteRepository);
+
         this.clienteController =
                 new ClienteController(
                         createClienteUseCase,
@@ -72,7 +80,9 @@ public final class DependencyContainer {
                         deleteClienteUseCase,
                         getClienteByIdUseCase,
                         getAllClientesUseCase,
-                        loginUseCase);
+                        loginUseCase,
+                        getAllCiudadesUseCase,
+                        getClientesByCiudadUseCase);
     }
 
     public ClienteController clienteController() {

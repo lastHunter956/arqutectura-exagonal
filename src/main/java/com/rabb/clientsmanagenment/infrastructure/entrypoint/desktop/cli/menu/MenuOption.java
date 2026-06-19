@@ -15,6 +15,7 @@ public enum MenuOption {
   UPDATE_CLIENTE(4, "Update client"),
   DELETE_CLIENTE(5, "Delete client"),
   LOGIN(6, "Login"),
+  FIND_BY_CIUDAD(7, "Find clients by city"),
   EXIT(0, "Exit");
 
   private final int number;

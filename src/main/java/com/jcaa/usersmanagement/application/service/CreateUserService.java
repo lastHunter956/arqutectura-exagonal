@@ -1,19 +1,21 @@
 package com.jcaa.usersmanagement.application.service;
+
+import com.jcaa.shared.domain.event.DomainEventPublisher;
 import com.jcaa.usersmanagement.application.port.in.CreateUserUseCase;
 import com.jcaa.usersmanagement.application.port.out.GetUserByEmailPort;
 import com.jcaa.usersmanagement.application.port.out.SaveUserPort;
 import com.jcaa.usersmanagement.application.service.dto.command.CreateUserCommand;
 import com.jcaa.usersmanagement.application.service.mapper.UserApplicationMapper;
+import com.jcaa.usersmanagement.domain.event.UserCreatedDomainEvent;
 import com.jcaa.usersmanagement.domain.exception.UserAlreadyExistsException;
 import com.jcaa.usersmanagement.domain.model.UserModel;
 import com.jcaa.usersmanagement.domain.valueobject.UserEmail;
+import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Validator;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.java.Log;
-
-import java.util.Set;
-import jakarta.validation.ConstraintViolation;
 
 @Log
 @RequiredArgsConstructor
@@ -22,6 +24,7 @@ public final class CreateUserService implements CreateUserUseCase {
   private final SaveUserPort saveUserPort;
   private final GetUserByEmailPort getUserByEmailPort;
   private final EmailNotificationService emailNotificationService;
+  private final DomainEventPublisher eventPublisher;
   private final Validator validator;
 
   @Override
@@ -34,6 +37,7 @@ public final class CreateUserService implements CreateUserUseCase {
     final UserModel userToSave = UserApplicationMapper.fromCreateCommandToModel(command);
     final UserModel savedUser = saveUserPort.save(userToSave);
 
+    eventPublisher.publish(new UserCreatedDomainEvent(savedUser));
     emailNotificationService.notifyUserCreated(savedUser, command.password());
 
     return savedUser;

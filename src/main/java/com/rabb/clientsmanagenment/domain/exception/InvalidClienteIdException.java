@@ -11,4 +11,8 @@ public final class InvalidClienteIdException extends DomainException {
     public static InvalidClienteIdException becauseValueIsEmpty() {
         return new InvalidClienteIdException(MESSAGE_EMPTY);
     }
+
+    public static InvalidClienteIdException becauseFormatIsInvalid(final String value) {
+        return new InvalidClienteIdException(String.format("The cliente id '%s' has an invalid format. It must be a valid UUID.", value));
+    }
 }

@@ -1,0 +1,223 @@
+\documentclass[11pt,a4paper]{report}
+
+% Paquetes esenciales
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{tcolorbox}
+\usepackage{parskip}
+
+% Paquetes para diagramas
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, calc, backgrounds}
+
+% Configuración de colores y enlaces
+\definecolor{primary}{RGB}{41, 128, 185}
+\definecolor{secondary}{RGB}{142, 68, 173}
+\definecolor{darkgray}{RGB}{50, 50, 50}
+\definecolor{lightgray}{RGB}{240, 240, 240}
+\definecolor{codegreen}{rgb}{0,0.6,0}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primary,
+    filecolor=secondary,      
+    urlcolor=primary,
+    pdftitle={Manual Tecnico Detallado - Arquitectura Hexagonal},
+}
+
+% Configuración de código
+\lstdefinestyle{javastyle}{
+    backgroundcolor=\color{lightgray},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{blue}\bfseries,
+    numberstyle=\tiny\color{darkgray},
+    stringstyle=\color{red},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2,
+    language=Java
+}
+\lstset{style=javastyle}
+
+\title{\Huge \textbf{Manual Tecnico de Arquitectura y Codigo Fuente} \\ \vspace{0.5cm} \Large Sistema de Gestion de Usuarios y Clientes (Escritorio)}
+\author{Documentacion Exhaustiva de Ingenieria}
+\date{\today}
+
+\begin{document}
+
+% Desactivamos shorthands de babel que entran en conflicto con TikZ
+\shorthandoff{>}
+\shorthandoff{<}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\chapter{Vision General y Limitaciones}
+
+\section{Proposito del Software}
+El sistema \texttt{users-management-desktop-hexagonal-ddd} es una aplicación Java diseñada para gestionar el ciclo de vida (CRUDL: Create, Read, Update, Delete, List) de dos entidades principales: \textbf{Usuarios} (operadores del sistema) y \textbf{Clientes} (entidades comerciales). 
+
+\section{Limitaciones Actuales}
+\begin{itemize}
+    \item \textbf{Sincronia de I/O:} Actualmente, las operaciones de base de datos y envío de correos (JavaMail) se ejecutan en el hilo principal de la aplicación. Esto puede generar bloqueos en la interfaz gráfica (Desktop Entrypoint) si la latencia de red es alta.
+    \item \textbf{Acoplamiento de UI:} Al ser una aplicación nativa de escritorio, no posee una API REST expuesta. Sin embargo, la Arquitectura Hexagonal facilita la adición de un adaptador web (Spring Boot/Javalin) sin tocar la lógica de negocio.
+    \item \textbf{Inyeccion de Dependencias Manual:} Se utiliza un \texttt{DependencyContainer} estático en lugar de frameworks como Spring DI o Guice. Esto limita características avanzadas como el manejo transaccional declarativo (\texttt{@Transactional}).
+\end{itemize}
+
+\chapter{Arquitectura del Sistema}
+
+El sistema implementa \textbf{Arquitectura Hexagonal (Puertos y Adaptadores)} combinada con \textbf{Domain-Driven Design (DDD)}.
+
+\section{Diagrama Arquitectonico (TikZ)}
+
+\begin{center}
+\begin{tikzpicture}[
+    node distance=0.5cm,
+    box/.style={rectangle, draw, rounded corners, minimum width=1cm, minimum height=0.5cm, align=center},
+    hex/.style={regular polygon, regular polygon sides=6, draw, minimum size=2cm, align=center, thick, fill=blue!5},
+    port/.style={circle, draw, fill=white, minimum size=1.2cm, font=\scriptsize, align=center},
+    adapter/.style={rectangle, draw, fill=gray!10, rounded corners, minimum width=1cm, minimum height=1.2cm, align=center, font=\scriptsize}
+]
+
+% Core Hexagon
+\node[hex] (core) {\textbf{Core}\\\textbf{(Dominio +}\\\textbf{Aplicacion)}};
+
+% Ports
+\node[port, left=1.5cm of core] (inPort) {In};
+\node[port, right=1.5cm of core] (outPortDB) {Out\\(DB)};
+\node[port, below right=0.5cm and 0.5cm of core] (outPortEmail) {Out\\(Email)};
+
+% Adapters
+\node[adapter, left=1.5cm of inPort] (ui) {Desktop UI\\(Entrypoint)};
+\node[adapter, right=1.5cm of outPortDB] (db) {PostgreSQL\\(Persistence)};
+\node[adapter, below=0.5cm of outPortEmail] (email) {SMTP\\(JavaMail)};
+
+% Connections
+\draw[-{Stealth}, thick] (ui) -- (inPort) node[midway, above, font=\tiny] {Usa Casos de Uso};
+\draw[-{Stealth}, thick] (inPort) -- (core);
+\draw[-{Stealth}, thick] (core) -- (outPortDB);
+\draw[-{Stealth}, thick] (core) -- (outPortEmail);
+\draw[-{Stealth}, thick] (outPortDB) -- (db) node[midway, above, font=\tiny] {Implementa};
+\draw[-{Stealth}, thick] (outPortEmail) -- (email) node[midway, above, font=\tiny] {Implementa};
+
+\end{tikzpicture}
+\end{center}
+
+\chapter{Analisis Exhaustivo Archivo por Archivo}
+
+A continuación, se detalla el flujo de vida del software desglosando los archivos más críticos.
+
+\section{Modulo: Shared Kernel (\texttt{com.jcaa.shared})}
+Este módulo contiene la infraestructura común que no pertenece a un dominio específico.
+
+\subsection{\texttt{DatabaseConnectionFactory.java}}
+\textbf{Ubicacion:} \texttt{shared/infrastructure/persistence/}\\
+\textbf{Dependencias:} \texttt{java.sql.*}, \texttt{PersistenceException}.\\
+\textbf{Funcionalidad:} Establece la conexión JDBC física. 
+\textbf{Detalle Tecnico:}
+Utiliza\\ \texttt{DriverManager.getConnection}. Se modificó recientemente para capturar \texttt{SQLException} y lanzar una \texttt{PersistenceException} personalizada. Esto evita que la capa de aplicación deba importar \texttt{java.sql}, manteniendo la pureza del hexágono.
+
+\subsection{\texttt{AppProperties.java}}
+\textbf{Funcionalidad:} Motor de configuración.
+\textbf{Detalle Tecnico:}
+Implementa una estrategia de \textit{Fallback}:
+\begin{lstlisting}
+final String envKey = key.toUpperCase().replace(".", "_");
+final String envValue = System.getenv(envKey);
+if (envValue != null) return envValue;
+return properties.getProperty(key);
+\end{lstlisting}
+Esto permite que Docker inyecte \texttt{DB\_HOST} sin modificar el archivo \texttt{application.properties}.
+
+\subsection{\texttt{DomainEventPublisher.java} y \texttt{LogDomainEventPublisher.java}}
+\textbf{Funcionalidad:} Implementación del patrón Observador para Eventos de Dominio.
+\textbf{Detalle Tecnico:} Permite que casos de uso como "Crear Usuario" emitan un \texttt{UserCreatedDomainEvent}. El publicador actual (\texttt{LogDomainEventPublisher}) simplemente registra el evento en consola, pero está diseñado para ser reemplazado fácilmente por un bus de mensajes (ej. RabbitMQ o Kafka) en el futuro.
+
+\section{Modulo: Gestion de Usuarios (\texttt{com.jcaa.usersmanagement})}
+
+\subsection{Capa de Dominio: \texttt{UserModel.java}}
+\textbf{Ubicacion:} \texttt{domain/model/}\\
+\textbf{Responsabilidad:} Agregado Raíz (Aggregate Root) del contexto de usuarios.
+\textbf{Detalle Tecnico:} 
+No utiliza getters/setters públicos anémicos. Sus constructores obligan a instanciarlo a través de Value Objects (\texttt{UserId}, \texttt{UserName}, \texttt{UserEmail}). 
+
+\subsection{Capa de Dominio (Value Objects): \texttt{UserEmail.java}}
+\textbf{Funcionalidad:} Encapsula la validación de correos electrónicos.
+\textbf{Logica interna:} Utiliza expresiones regulares para asegurar que el string suministrado es un email válido en el momento de la instanciación. Si falla, lanza \texttt{InvalidUserEmailException}. El sistema completo asume que si un objeto \texttt{UserEmail} existe, es seguro usarlo.
+
+\subsection{Capa de Aplicacion: \texttt{CreateUserService.java}}
+\textbf{Responsabilidad:} Orquestar el Caso de Uso de creación.
+\textbf{Paso a Paso del Metodo \texttt{execute}:}
+\begin{enumerate}
+    \item \textbf{Validacion de DTO:} Usa \texttt{Jakarta Validator} para asegurar que el \texttt{CreateUserCommand} cumple los \textit{constraints}.
+    \item \textbf{Verificacion de Reglas de Negocio:} Llama al puerto \texttt{GetUserByEmailPort} para asegurar que el correo no esté registrado. Si lo está, lanza \texttt{UserAlreadyExistsException}.
+    \item \textbf{Mapeo a Dominio:} \texttt{UserApplicationMapper} transforma el DTO en un \texttt{UserModel}.
+    \item \textbf{Persistencia:} Invoca \texttt{saveUserPort.save(userToSave)}.
+    \item \textbf{Eventos:} Llama a \texttt{eventPublisher.publish(new UserCreatedDomainEvent())}.
+    \item \textbf{Notificacion:} Invoca el puerto de email (\texttt{emailNotificationService}).
+\end{enumerate}
+
+\section{Modulo: Gestion de Clientes (\texttt{com.rabb.clientsmanagenment})}
+
+Recientemente expandido para manejar direcciones complejas.
+
+\subsection{\texttt{ClienteModel.java} y Value Objects de Direccion}
+Se reemplazaron atributos tipo \texttt{String} por \texttt{ClienteCalle}, \texttt{ClienteBarrio}, \texttt{ClienteCiudad}.
+\textbf{Impacto Arquitectonico:} Mitigación del antipatrón "Primitive Obsession". Cada VO tiene reglas de negocio propias (por ejemplo, la longitud mínima de una calle). 
+
+\subsection{Capa de Infraestructura: \texttt{ClientePersistenceMapper.java}}
+\textbf{Responsabilidad:} Traducir entre \texttt{ResultSet} (JDBC) y \texttt{ClienteModel} y viceversa.
+\textbf{Detalle Tecnico:}
+\begin{lstlisting}
+new ClienteCiudad(rs.getString("ciudad"))
+\end{lstlisting}
+Este archivo es crucial porque hidrata el modelo de dominio desde la base de datos de manera pura. Extrae los primitivos de la BD y construye los Value Objects inmediatamente.
+
+\subsection{\texttt{UpdateClienteService.java}}
+\textbf{Detalle Tecnico:} 
+Gestiona la actualización. Interesantemente, maneja el estado de la contraseña. Si el comando trae una nueva contraseña plana, se encripta (a través de \texttt{ClientePassword.fromPlainText()}). Si es nula, se recupera el hash actual de la base de datos (\texttt{ClientePassword.fromHash()}), garantizando que actualizaciones parciales no corrompan credenciales.
+
+\chapter{Configuracion y Ensamblaje (\texttt{Main.java} y \texttt{DependencyContainer.java})}
+
+\section{El Contenedor de Inyeccion Manual}
+Dado que el proyecto no usa Spring Boot, \texttt{DependencyContainer.java} ejerce de Framework de DI manual (Patrón \textit{Composition Root}).
+
+\textbf{Flujo de Ensamblaje:}
+\begin{enumerate}
+    \item Se carga la configuración (\texttt{AppProperties}).
+    \item Se instancian los adaptadores sin \\dependencias (\texttt{DatabaseConnectionFactory}, \texttt{JavaMailEmailSenderAdapter}).
+    \item Se instancian los repositorios (ej. \texttt{UserPostgresRepository}) pasándoles la conexión.
+    \item Se instancian los servicios de aplicación pasándoles los puertos (repositorios y adaptadores de email).
+\end{enumerate}
+
+\chapter{Despliegue y Base de Datos}
+
+\section{El POM.xml y Empaquetado}
+El archivo \texttt{pom.xml} se modificó para incluir \texttt{maven-shade-plugin}.
+\textbf{¿Por que?} Para generar un "Fat JAR". Al ejecutar \texttt{mvn clean package}, este plugin junta todo el código compilado junto con el driver de PostgreSQL, Jakarta Validation y JavaMail en un solo archivo \texttt{.jar}. Esto permite ejecutar la aplicación en cualquier máquina con JRE instalado mediante: \texttt{java -jar target/app.jar}.
+
+\section{Esquema SQL (\texttt{schema.sql})}
+Define las tablas para \texttt{users} y \texttt{clients}. La estructura garantiza restricciones de unicidad a nivel de motor (ej. \texttt{UNIQUE (email)}), sirviendo como última línea de defensa si la validación de dominio (\texttt{EnsureEmailIsNotTaken}) fallase por condiciones de carrera (Race Conditions).
+
+\shorthandon{>}
+\shorthandon{<}
+
+\end{document}

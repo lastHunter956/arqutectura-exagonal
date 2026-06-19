@@ -1,5 +1,12 @@
 package com.jcaa.usersmanagement.infrastructure.config;
 
+import com.jcaa.shared.infrastructure.config.AppProperties;
+import com.jcaa.shared.infrastructure.config.ValidatorProvider;
+import com.jcaa.shared.infrastructure.persistence.DatabaseConfig;
+import com.jcaa.shared.infrastructure.persistence.DatabaseConnectionFactory;
+import com.jcaa.shared.infrastructure.email.SmtpConfig;
+import com.jcaa.shared.domain.event.DomainEventPublisher;
+import com.jcaa.shared.infrastructure.event.LogDomainEventPublisher;
 import com.jcaa.usersmanagement.application.port.in.CreateUserUseCase;
 import com.jcaa.usersmanagement.application.port.in.DeleteUserUseCase;
 import com.jcaa.usersmanagement.application.port.in.GetAllUsersUseCase;
@@ -14,10 +21,7 @@ import com.jcaa.usersmanagement.application.service.GetUserByIdService;
 import com.jcaa.usersmanagement.application.service.LoginService;
 import com.jcaa.usersmanagement.application.service.UpdateUserService;
 import com.jcaa.usersmanagement.infrastructure.adapter.email.JavaMailEmailSenderAdapter;
-import com.jcaa.usersmanagement.infrastructure.adapter.email.SmtpConfig;
-import com.jcaa.usersmanagement.infrastructure.adapter.persistence.config.DatabaseConfig;
-import com.jcaa.usersmanagement.infrastructure.adapter.persistence.config.DatabaseConnectionFactory;
-import com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository.UserRepositoryMySQL;
+import com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository.UserRepositoryPostgreSQL;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.UserController;
 
 import java.sql.Connection;
@@ -44,7 +48,7 @@ public final class DependencyContainer {
     final AppProperties properties = new AppProperties();
 
     final Connection connection = buildDatabaseConnection(properties);
-    final UserRepositoryMySQL userRepository = new UserRepositoryMySQL(connection);
+    final UserRepositoryPostgreSQL userRepository = new UserRepositoryPostgreSQL(connection);
 
     final JavaMailEmailSenderAdapter emailSender =
         new JavaMailEmailSenderAdapter(buildSmtpConfig(properties));
@@ -53,8 +57,10 @@ public final class DependencyContainer {
     // Construir Validator para las validaciones en la capa de aplicación
     final Validator validator = ValidatorProvider.buildValidator();
 
+    final DomainEventPublisher eventPublisher = new LogDomainEventPublisher();
+
     final CreateUserUseCase createUserUseCase =
-        new CreateUserService(userRepository, userRepository, emailNotification, validator);
+        new CreateUserService(userRepository, userRepository, emailNotification, eventPublisher, validator);
     final UpdateUserUseCase updateUserUseCase =
         new UpdateUserService(userRepository, userRepository, userRepository, emailNotification, validator);
     final DeleteUserUseCase deleteUserUseCase =

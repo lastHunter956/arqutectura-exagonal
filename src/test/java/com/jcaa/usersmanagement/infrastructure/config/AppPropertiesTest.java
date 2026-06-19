@@ -2,6 +2,8 @@ package com.jcaa.usersmanagement.infrastructure.config;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.jcaa.shared.infrastructure.config.AppProperties;
+import com.jcaa.shared.infrastructure.config.ConfigurationException;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;

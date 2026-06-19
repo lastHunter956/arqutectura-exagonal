@@ -18,13 +18,13 @@ public record ClienteCalle(String value) {
 
     private static void validateNotEmpty(final String normalizedValue) {
         if (normalizedValue.isEmpty()) {
-            throw InvalidClienteNameException.becauseValueIsEmpty();
+            throw InvalidClienteCalleException.becauseValueIsEmpty("street");
         }
     }
 
     private static void validateMinimumLength(final String normalizedValue) {
         if (normalizedValue.length() < MINIMUM_LENGTH) {
-            throw InvalidClienteNameException.becauseLengthIsTooShort(MINIMUM_LENGTH);
+            throw InvalidClienteCalleException.becauseLengthIsTooShort("street", MINIMUM_LENGTH);
         }
     }
 

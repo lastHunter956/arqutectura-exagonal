@@ -37,7 +37,7 @@ public final class UpdateClienteService implements UpdateClienteUseCase {
     ensureEmailIsNotTakenByAnotherCliente(newEmail, userId);
 
     final ClienteModel userToUpdate =
-        ClienteApplicationMapper.fromUpdateCommandToModel(command, current.getPassword());
+        ClienteApplicationMapper.fromUpdateCommandToModel(command, current.getPassword().value());
     final ClienteModel updatedCliente = updateClientePort.update(userToUpdate);
 
       emailNotificationServiceCliente.notifyClienteUpdated(updatedCliente);
