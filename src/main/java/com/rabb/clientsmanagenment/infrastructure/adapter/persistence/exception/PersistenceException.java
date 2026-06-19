@@ -9,6 +9,8 @@ public final class PersistenceException extends RuntimeException {
   private static final String MESSAGE_ALL = "Failed to retrieve all clientes.";
   private static final String MESSAGE_DELETE = "Failed to delete cliente with ID: '%s'.";
   private static final String MESSAGE_CONNECTION = "Could not establish database connection.";
+  private static final String MESSAGE_ALL_CIUDADES = "Failed to retrieve all ciudades.";
+  private static final String MESSAGE_BY_CIUDAD = "Failed to retrieve clientes for ciudad: '%s'.";
 
   private PersistenceException(final String message, final Throwable cause) {
     super(message, cause);
@@ -44,5 +46,14 @@ public final class PersistenceException extends RuntimeException {
 
   public static PersistenceException becauseConnectionFailed(final Throwable cause) {
     return new PersistenceException(MESSAGE_CONNECTION, cause);
+  }
+
+  public static PersistenceException becauseFindAllCiudadesFailed(final Throwable cause) {
+    return new PersistenceException(MESSAGE_ALL_CIUDADES, cause);
+  }
+
+  public static PersistenceException becauseFindByCiudadFailed(
+      final String ciudad, final Throwable cause) {
+    return new PersistenceException(String.format(MESSAGE_BY_CIUDAD, ciudad), cause);
   }
 }

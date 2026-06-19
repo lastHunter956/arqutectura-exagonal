@@ -63,13 +63,15 @@ public final class ClienteManagementCli {
   }
 
   private Map<MenuOption, OperationHandler> buildHandlers(final ClienteResponsePrinter printer) {
-    return Map.of(
-        MenuOption.LIST_CLIENTE,  new ListClienteHandler(clienteController, printer),
-        MenuOption.FIND_CLIENTE,  new FindClienteByIdHandler(clienteController, console, printer),
-        MenuOption.CREATE_CLIENTE, new CreateClienteHandler(clienteController, console, printer),
-        MenuOption.UPDATE_CLIENTE, new UpdateClienteHandler(clienteController, console, printer),
-        MenuOption.DELETE_CLIENTE, new DeleteClienteHandler(clienteController, console),
-        MenuOption.LOGIN,       new LoginHandler(clienteController, console, printer));
+    final Map<MenuOption, OperationHandler> handlers = new java.util.HashMap<>();
+    handlers.put(MenuOption.LIST_CLIENTE,    new ListClienteHandler(clienteController, printer));
+    handlers.put(MenuOption.FIND_CLIENTE,    new FindClienteByIdHandler(clienteController, console, printer));
+    handlers.put(MenuOption.CREATE_CLIENTE,  new CreateClienteHandler(clienteController, console, printer));
+    handlers.put(MenuOption.UPDATE_CLIENTE,  new UpdateClienteHandler(clienteController, console, printer));
+    handlers.put(MenuOption.DELETE_CLIENTE,  new DeleteClienteHandler(clienteController, console));
+    handlers.put(MenuOption.LOGIN,           new LoginHandler(clienteController, console, printer));
+    handlers.put(MenuOption.FIND_BY_CIUDAD,  new FindClienteByCiudadHandler(clienteController, console, printer));
+    return handlers;
   }
 
   private void printMenu() {

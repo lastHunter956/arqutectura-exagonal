@@ -67,6 +67,12 @@ public final class DependencyContainer {
         final LoginUseCase loginUseCase =
                 new LoginService(clienteRepository, validator);
 
+        final GetAllCiudadesUseCase getAllCiudadesUseCase =
+                new GetAllCiudadesService(clienteRepository);
+
+        final GetClientesByCiudadUseCase getClientesByCiudadUseCase =
+                new GetClientesByCiudadService(clienteRepository);
+
         this.clienteController =
                 new ClienteController(
                         createClienteUseCase,
@@ -74,7 +80,9 @@ public final class DependencyContainer {
                         deleteClienteUseCase,
                         getClienteByIdUseCase,
                         getAllClientesUseCase,
-                        loginUseCase);
+                        loginUseCase,
+                        getAllCiudadesUseCase,
+                        getClientesByCiudadUseCase);
     }
 
     public ClienteController clienteController() {

@@ -8,6 +8,7 @@ import com.rabb.clientsmanagenment.domain.valueobject.ClienteId;
 import com.rabb.clientsmanagenment.infrastructure.adapter.persistence.dto.ClientePersistenceDto;
 import com.rabb.clientsmanagenment.infrastructure.adapter.persistence.exception.PersistenceException;
 import com.rabb.clientsmanagenment.infrastructure.adapter.persistence.mapper.ClientePersistenceMapper;
+import java.util.ArrayList;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.java.Log;
 
@@ -27,7 +28,9 @@ public final class ClienteRepositoryPostgreSQL implements
         GetClienteByIdPort,
         GetClienteByEmailPort,
         GetAllClientePort,
-        DeleteClientePort {
+        DeleteClientePort,
+        GetAllCiudadesPort,
+        GetClientesByCiudadPort {
 
     private static final String SQL_INSERT =
             "INSERT INTO clientes (id, name, email, password, role, status, calle, barrio, ciudad, created_at, updated_at) " +
@@ -51,6 +54,13 @@ public final class ClienteRepositoryPostgreSQL implements
 
     private static final String SQL_DELETE =
             "DELETE FROM clientes WHERE id = ?";
+
+    private static final String SQL_SELECT_DISTINCT_CIUDADES =
+            "SELECT DISTINCT ciudad FROM clientes WHERE ciudad IS NOT NULL ORDER BY ciudad ASC";
+
+    private static final String SQL_SELECT_BY_CIUDAD =
+            "SELECT id, name, email, password, role, status, created_at, updated_at, calle, barrio, ciudad " +
+                    "FROM clientes WHERE LOWER(ciudad) = LOWER(?) ORDER BY name ASC";
 
     private final Connection connection;
 
@@ -109,6 +119,31 @@ public final class ClienteRepositoryPostgreSQL implements
             statement.executeUpdate();
         } catch (SQLException e) {
             throw PersistenceException.becauseDeleteFailed(clienteId.value(), e);
+        }
+    }
+
+    @Override
+    public List<String> getAllCiudades() {
+        try (PreparedStatement statement = connection.prepareStatement(SQL_SELECT_DISTINCT_CIUDADES)) {
+            ResultSet rs = statement.executeQuery();
+            List<String> ciudades = new ArrayList<>();
+            while (rs.next()) {
+                ciudades.add(rs.getString("ciudad"));
+            }
+            return ciudades;
+        } catch (SQLException e) {
+            throw PersistenceException.becauseFindAllCiudadesFailed(e);
+        }
+    }
+
+    @Override
+    public List<ClienteModel> getByCiudad(String ciudad) {
+        try (PreparedStatement statement = connection.prepareStatement(SQL_SELECT_BY_CIUDAD)) {
+            statement.setString(1, ciudad);
+            ResultSet rs = statement.executeQuery();
+            return ClientePersistenceMapper.fromResultSetToModelList(rs);
+        } catch (SQLException e) {
+            throw PersistenceException.becauseFindByCiudadFailed(ciudad, e);
         }
     }
 
