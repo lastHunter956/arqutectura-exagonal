@@ -1,12 +1,14 @@
 package com.rabb.clientsmanagenment.infrastructure.entrypoint.desktop.cli.handler;
 
 import com.rabb.clientsmanagenment.domain.exception.ClienteAlreadyExistsException;
+import com.rabb.clientsmanagenment.domain.valueobject.ClienteId;
 import com.rabb.clientsmanagenment.infrastructure.entrypoint.desktop.cli.io.ClienteResponsePrinter;
 import com.rabb.clientsmanagenment.infrastructure.entrypoint.desktop.cli.io.ConsoleIO;
 import com.rabb.clientsmanagenment.infrastructure.entrypoint.desktop.controller.ClienteController;
 import com.rabb.clientsmanagenment.infrastructure.entrypoint.desktop.dto.ClienteResponse;
 import com.rabb.clientsmanagenment.infrastructure.entrypoint.desktop.dto.CreateClienteRequest;
 import java.util.Arrays;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
@@ -18,7 +20,7 @@ public final class CreateClienteHandler implements OperationHandler {
 
     @Override
     public void handle() {
-        final String id = console.readRequired("ID                              : ");
+        final String id = readValidUuid();
         final String name = console.readRequired("Name                            : ");
         final String email = console.readRequired("Email                           : ");
 
@@ -43,6 +45,23 @@ public final class CreateClienteHandler implements OperationHandler {
         } finally {
 
             Arrays.fill(passwordChars, '0');
+        }
+    }
+
+    private String readValidUuid() {
+        final String suggested = ClienteId.nextId().value();
+        console.println("  Suggested ID: " + suggested);
+        console.println("  (Format: UUID, e.g. xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx)");
+
+        while (true) {
+            final String input = console.readRequired("ID                              : ");
+            try {
+                UUID.fromString(input);
+                return input;
+            } catch (final IllegalArgumentException e) {
+                console.println("  Invalid UUID format. Please enter a valid UUID.");
+                console.println("  Suggested ID: " + suggested);
+            }
         }
     }
 }

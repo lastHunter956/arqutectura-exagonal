@@ -30,7 +30,9 @@ public final class ClienteRepositoryPostgreSQL implements
         GetAllClientePort,
         DeleteClientePort,
         GetAllCiudadesPort,
-        GetClientesByCiudadPort {
+        GetClientesByCiudadPort,
+        GetAllNombresPort,
+        GetClientesByNombrePort {
 
     private static final String SQL_INSERT =
             "INSERT INTO clientes (id, name, email, password, role, status, calle, barrio, ciudad, created_at, updated_at) " +
@@ -61,6 +63,13 @@ public final class ClienteRepositoryPostgreSQL implements
     private static final String SQL_SELECT_BY_CIUDAD =
             "SELECT id, name, email, password, role, status, created_at, updated_at, calle, barrio, ciudad " +
                     "FROM clientes WHERE LOWER(ciudad) = LOWER(?) ORDER BY name ASC";
+
+    private static final String SQL_SELECT_DISTINCT_NOMBRES =
+            "SELECT DISTINCT name FROM clientes WHERE name IS NOT NULL ORDER BY name ASC";
+
+    private static final String SQL_SELECT_BY_NOMBRE =
+            "SELECT id, name, email, password, role, status, created_at, updated_at, calle, barrio, ciudad " +
+                    "FROM clientes WHERE LOWER(name) = LOWER(?) ORDER BY name ASC";
 
     private final Connection connection;
 
@@ -144,6 +153,31 @@ public final class ClienteRepositoryPostgreSQL implements
             return ClientePersistenceMapper.fromResultSetToModelList(rs);
         } catch (SQLException e) {
             throw PersistenceException.becauseFindByCiudadFailed(ciudad, e);
+        }
+    }
+
+    @Override
+    public List<String> getAllNombres() {
+        try (PreparedStatement statement = connection.prepareStatement(SQL_SELECT_DISTINCT_NOMBRES)) {
+            ResultSet rs = statement.executeQuery();
+            List<String> nombres = new ArrayList<>();
+            while (rs.next()) {
+                nombres.add(rs.getString("name"));
+            }
+            return nombres;
+        } catch (SQLException e) {
+            throw PersistenceException.becauseFindAllNombresFailed(e);
+        }
+    }
+
+    @Override
+    public List<ClienteModel> getByNombre(String nombre) {
+        try (PreparedStatement statement = connection.prepareStatement(SQL_SELECT_BY_NOMBRE)) {
+            statement.setString(1, nombre);
+            ResultSet rs = statement.executeQuery();
+            return ClientePersistenceMapper.fromResultSetToModelList(rs);
+        } catch (SQLException e) {
+            throw PersistenceException.becauseFindByNombreFailed(nombre, e);
         }
     }
 

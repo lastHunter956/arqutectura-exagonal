@@ -71,6 +71,7 @@ public final class ClienteManagementCli {
     handlers.put(MenuOption.DELETE_CLIENTE,  new DeleteClienteHandler(clienteController, console));
     handlers.put(MenuOption.LOGIN,           new LoginHandler(clienteController, console, printer));
     handlers.put(MenuOption.FIND_BY_CIUDAD,  new FindClienteByCiudadHandler(clienteController, console, printer));
+    handlers.put(MenuOption.FIND_BY_NOMBRE,  new FindClienteByNombreHandler(clienteController, console, printer));
     return handlers;
   }
 

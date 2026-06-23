@@ -73,6 +73,12 @@ public final class DependencyContainer {
         final GetClientesByCiudadUseCase getClientesByCiudadUseCase =
                 new GetClientesByCiudadService(clienteRepository);
 
+        final GetAllNombresUseCase getAllNombresUseCase =
+                new GetAllNombresService(clienteRepository);
+
+        final GetClientesByNombreUseCase getClientesByNombreUseCase =
+                new GetClientesByNombreService(clienteRepository);
+
         this.clienteController =
                 new ClienteController(
                         createClienteUseCase,
@@ -82,7 +88,9 @@ public final class DependencyContainer {
                         getAllClientesUseCase,
                         loginUseCase,
                         getAllCiudadesUseCase,
-                        getClientesByCiudadUseCase);
+                        getClientesByCiudadUseCase,
+                        getAllNombresUseCase,
+                        getClientesByNombreUseCase);
     }
 
     public ClienteController clienteController() {
