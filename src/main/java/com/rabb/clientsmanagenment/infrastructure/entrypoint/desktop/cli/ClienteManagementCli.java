@@ -72,6 +72,7 @@ public final class ClienteManagementCli {
     handlers.put(MenuOption.LOGIN,           new LoginHandler(clienteController, console, printer));
     handlers.put(MenuOption.FIND_BY_CIUDAD,  new FindClienteByCiudadHandler(clienteController, console, printer));
     handlers.put(MenuOption.FIND_BY_NOMBRE,  new FindClienteByNombreHandler(clienteController, console, printer));
+    handlers.put(MenuOption.FIND_BY_CALLE,   new FindClienteByCalleHandler(clienteController, console, printer));
     return handlers;
   }
 

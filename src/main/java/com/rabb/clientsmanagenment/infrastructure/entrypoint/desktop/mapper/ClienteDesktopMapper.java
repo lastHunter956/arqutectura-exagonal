@@ -62,9 +62,9 @@ public final class ClienteDesktopMapper {
                 cliente.getEmail().value(),
                 cliente.getRole().name(),
                 cliente.getStatus().name(),
-                cliente.getCalle().value(),
-                cliente.getBarrio().value(),
-                cliente.getCiudad().value()
+                cliente.getCalle() != null ? cliente.getCalle().value() : null,
+                cliente.getBarrio() != null ? cliente.getBarrio().value() : null,
+                cliente.getCiudad() != null ? cliente.getCiudad().value() : null
         );
     }
 

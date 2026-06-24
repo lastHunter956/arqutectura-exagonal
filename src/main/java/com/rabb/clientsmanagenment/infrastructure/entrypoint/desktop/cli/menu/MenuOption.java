@@ -17,6 +17,7 @@ public enum MenuOption {
   LOGIN(6, "Login"),
   FIND_BY_CIUDAD(7, "Find clients by city"),
   FIND_BY_NOMBRE(8, "Find clients by name"),
+  FIND_BY_CALLE(9, "Find clients by street"),
   EXIT(0, "Exit");
 
   private final int number;
