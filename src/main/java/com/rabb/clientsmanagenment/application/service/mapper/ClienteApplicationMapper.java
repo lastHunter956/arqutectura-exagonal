@@ -21,9 +21,9 @@ public class ClienteApplicationMapper {
                 ClientePassword.fromPlainText(command.password()),
                 ClienteRole.fromString(command.role()),
                 ClienteStatus.fromString(command.status()),
-                new ClienteCalle(command.calle()),
-                new ClienteBarrio(command.barrio()),
-                new ClienteCiudad(command.ciudad())
+                command.calle() != null ? new ClienteCalle(command.calle()) : null,
+                command.barrio() != null ? new ClienteBarrio(command.barrio()) : null,
+                command.ciudad() != null ? new ClienteCiudad(command.ciudad()) : null
         );
     }
 
@@ -39,9 +39,9 @@ public class ClienteApplicationMapper {
                 password,
                 ClienteRole.fromString(command.role()),
                 ClienteStatus.fromString(command.status()),
-                new ClienteCalle(command.calle()),
-                new ClienteBarrio(command.barrio()),
-                new ClienteCiudad(command.ciudad())
+                command.calle() != null ? new ClienteCalle(command.calle()) : null,
+                command.barrio() != null ? new ClienteBarrio(command.barrio()) : null,
+                command.ciudad() != null ? new ClienteCiudad(command.ciudad()) : null
         );
     }
 

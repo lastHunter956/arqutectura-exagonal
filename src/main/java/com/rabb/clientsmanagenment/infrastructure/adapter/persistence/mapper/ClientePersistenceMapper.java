@@ -23,9 +23,9 @@ public class ClientePersistenceMapper {
                 cliente.getPassword().value(),
                 cliente.getRole().name(),
                 cliente.getStatus().name(),
-                cliente.getCalle().value(),
-                cliente.getBarrio().value(),
-                cliente.getCiudad().value()
+                cliente.getCalle() != null ? cliente.getCalle().value() : null,
+                cliente.getBarrio() != null ? cliente.getBarrio().value() : null,
+                cliente.getCiudad() != null ? cliente.getCiudad().value() : null
         );
     }
 
@@ -37,9 +37,9 @@ public class ClientePersistenceMapper {
                 new ClientePassword(rs.getString("password")),
                 ClienteRole.fromString(rs.getString("role")),
                 ClienteStatus.fromString(rs.getString("status")),
-                new ClienteCalle(rs.getString("calle")),
-                new ClienteBarrio(rs.getString("barrio")),
-                new ClienteCiudad(rs.getString("ciudad"))
+                rs.getString("calle") != null ? new ClienteCalle(rs.getString("calle")) : null,
+                rs.getString("barrio") != null ? new ClienteBarrio(rs.getString("barrio")) : null,
+                rs.getString("ciudad") != null ? new ClienteCiudad(rs.getString("ciudad")) : null
         );
     }
 
