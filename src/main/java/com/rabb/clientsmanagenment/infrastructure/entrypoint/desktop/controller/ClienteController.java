@@ -22,6 +22,8 @@ public final class ClienteController {
   private final GetClientesByCiudadUseCase getClientesByCiudadUseCase;
   private final GetAllNombresUseCase getAllNombresUseCase;
   private final GetClientesByNombreUseCase getClientesByNombreUseCase;
+  private final GetAllCallesByCiudadUseCase getAllCallesByCiudadUseCase;
+  private final GetClientesByCalleAndCiudadUseCase getClientesByCalleAndCiudadUseCase;
 
   public List<ClienteResponse> listAllClientes() {
     final var clientes = getAllClientesUseCase.execute();
@@ -72,6 +74,15 @@ public final class ClienteController {
 
   public List<ClienteResponse> getClientesByNombre(final String nombre) {
     final var clientes = getClientesByNombreUseCase.execute(nombre);
+    return ClienteDesktopMapper.toResponseList(clientes);
+  }
+
+  public List<String> getAllCallesByCiudad(final String ciudad) {
+    return getAllCallesByCiudadUseCase.execute(ciudad);
+  }
+
+  public List<ClienteResponse> getClientesByCalleAndCiudad(final String calle, final String ciudad) {
+    final var clientes = getClientesByCalleAndCiudadUseCase.execute(calle, ciudad);
     return ClienteDesktopMapper.toResponseList(clientes);
   }
 }
